@@ -14,16 +14,255 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      chapter_pages: {
+        Row: {
+          chapter_id: string
+          created_at: string | null
+          id: string
+          image_url: string
+          page_number: number
+        }
+        Insert: {
+          chapter_id: string
+          created_at?: string | null
+          id?: string
+          image_url: string
+          page_number: number
+        }
+        Update: {
+          chapter_id?: string
+          created_at?: string | null
+          id?: string
+          image_url?: string
+          page_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapter_pages_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chapters: {
+        Row: {
+          chapter_number: number
+          created_at: string | null
+          id: string
+          is_vip: boolean | null
+          manhwa_id: string
+          title: string | null
+        }
+        Insert: {
+          chapter_number: number
+          created_at?: string | null
+          id?: string
+          is_vip?: boolean | null
+          manhwa_id: string
+          title?: string | null
+        }
+        Update: {
+          chapter_number?: number
+          created_at?: string | null
+          id?: string
+          is_vip?: boolean | null
+          manhwa_id?: string
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapters_manhwa_id_fkey"
+            columns: ["manhwa_id"]
+            isOneToOne: false
+            referencedRelation: "manhwas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          content: string
+          created_at: string | null
+          id: string
+          manhwa_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          id?: string
+          manhwa_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          id?: string
+          manhwa_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_manhwa_id_fkey"
+            columns: ["manhwa_id"]
+            isOneToOne: false
+            referencedRelation: "manhwas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      manhwas: {
+        Row: {
+          author: string | null
+          cover_url: string | null
+          created_at: string | null
+          description: string | null
+          genres: string[] | null
+          id: string
+          rating: number | null
+          status: string | null
+          title: string
+          updated_at: string | null
+          view_count: number | null
+        }
+        Insert: {
+          author?: string | null
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          genres?: string[] | null
+          id?: string
+          rating?: number | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Update: {
+          author?: string | null
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          genres?: string[] | null
+          id?: string
+          rating?: number | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          id: string
+          is_vip: boolean | null
+          updated_at: string | null
+          user_id: string
+          username: string | null
+          vip_expires_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          id?: string
+          is_vip?: boolean | null
+          updated_at?: string | null
+          user_id: string
+          username?: string | null
+          vip_expires_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          id?: string
+          is_vip?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+          username?: string | null
+          vip_expires_at?: string | null
+        }
+        Relationships: []
+      }
+      reading_history: {
+        Row: {
+          chapter_id: string
+          id: string
+          manhwa_id: string
+          page_number: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          chapter_id: string
+          id?: string
+          manhwa_id: string
+          page_number?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          chapter_id?: string
+          id?: string
+          manhwa_id?: string
+          page_number?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_history_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reading_history_manhwa_id_fkey"
+            columns: ["manhwa_id"]
+            isOneToOne: false
+            referencedRelation: "manhwas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +389,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

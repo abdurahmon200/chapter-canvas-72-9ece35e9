@@ -1,0 +1,120 @@
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { useEffect } from 'react';
+
+export default function Reader() {
+  const { manhwaId, chapterId } = useParams<{ manhwaId: string; chapterId: string }>();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const { data: chapter } = useQuery({
+    queryKey: ['chapter', chapterId],
+    queryFn: async () => {
+      const { data } = await supabase.from('chapters').select('*').eq('id', chapterId!).single();
+      return data;
+    },
+    enabled: !!chapterId,
+  });
+
+  const { data: pages } = useQuery({
+    queryKey: ['chapter-pages', chapterId],
+    queryFn: async () => {
+      const { data } = await supabase.from('chapter_pages').select('*').eq('chapter_id', chapterId!).order('page_number', { ascending: true });
+      return data || [];
+    },
+    enabled: !!chapterId,
+  });
+
+  const { data: allChapters } = useQuery({
+    queryKey: ['all-chapters', manhwaId],
+    queryFn: async () => {
+      const { data } = await supabase.from('chapters').select('id, chapter_number').eq('manhwa_id', manhwaId!).order('chapter_number', { ascending: true });
+      return data || [];
+    },
+    enabled: !!manhwaId,
+  });
+
+  // Save reading history
+  useEffect(() => {
+    if (user && manhwaId && chapterId) {
+      supabase.from('reading_history').upsert(
+        { user_id: user.id, manhwa_id: manhwaId, chapter_id: chapterId, page_number: 1, updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,manhwa_id' }
+      );
+    }
+  }, [user, manhwaId, chapterId]);
+
+  // Increment view count
+  useEffect(() => {
+    if (manhwaId && chapter?.chapter_number === 1) {
+      supabase.rpc('has_role', { _user_id: '00000000-0000-0000-0000-000000000000', _role: 'user' }).then(() => {
+        // Just use a simple update
+        supabase.from('manhwas').select('view_count').eq('id', manhwaId).single().then(({ data }) => {
+          if (data) {
+            supabase.from('manhwas').update({ view_count: (data.view_count || 0) + 1 }).eq('id', manhwaId);
+          }
+        });
+      });
+    }
+  }, [manhwaId, chapter]);
+
+  const currentIndex = allChapters?.findIndex((c) => c.id === chapterId) ?? -1;
+  const prevChapter = currentIndex > 0 ? allChapters?.[currentIndex - 1] : null;
+  const nextChapter = currentIndex >= 0 && allChapters && currentIndex < allChapters.length - 1 ? allChapters[currentIndex + 1] : null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <div className="sticky top-0 z-50 glass-card border-b border-border">
+        <div className="container mx-auto px-4 flex items-center justify-between h-12">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={`/manhwa/${manhwaId}`}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
+          </Button>
+          <span className="text-sm font-medium text-foreground">
+            Chapter {chapter?.chapter_number} {chapter?.title && `- ${chapter.title}`}
+          </span>
+          <div className="w-20" />
+        </div>
+      </div>
+
+      {/* Pages */}
+      <div className="max-w-3xl mx-auto">
+        {pages && pages.length > 0 ? (
+          pages.map((page) => (
+            <img
+              key={page.id}
+              src={page.image_url}
+              alt={`Page ${page.page_number}`}
+              className="w-full"
+              loading="lazy"
+            />
+          ))
+        ) : (
+          <div className="text-center py-20 text-muted-foreground">No pages in this chapter.</div>
+        )}
+      </div>
+
+      {/* Navigation */}
+      <div className="container mx-auto px-4 py-6 flex items-center justify-between">
+        {prevChapter ? (
+          <Button variant="outline" onClick={() => navigate(`/read/${manhwaId}/${prevChapter.id}`)}>
+            <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+          </Button>
+        ) : <div />}
+        {nextChapter ? (
+          <Button className="gradient-primary text-primary-foreground" onClick={() => navigate(`/read/${manhwaId}/${nextChapter.id}`)}>
+            Next <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        ) : (
+          <Button variant="outline" asChild>
+            <Link to={`/manhwa/${manhwaId}`}>Back to Details</Link>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
