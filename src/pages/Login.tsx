@@ -23,7 +23,13 @@ export default function Login() {
       toast.error(error.message);
     } else {
       toast.success('Welcome back!');
-      navigate('/');
+      // Check if user is admin and redirect accordingly
+      const { data } = await supabase.rpc('has_role', { _user_id: (await supabase.auth.getUser()).data.user?.id!, _role: 'admin' });
+      if (data === true) {
+        navigate('/admin');
+      } else {
+        navigate('/');
+      }
     }
   };
 
