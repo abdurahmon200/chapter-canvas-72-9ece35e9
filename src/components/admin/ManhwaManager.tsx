@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,26 @@ export default function AdminManhwaManager() {
       return data || [];
     },
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-live-manhwa')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'manhwas' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-manhwas'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapters' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-manhwas'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapter_pages' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const saveManhwa = useMutation({
     mutationFn: async () => {

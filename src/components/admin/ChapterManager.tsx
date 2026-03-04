@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,26 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       return data || [];
     },
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`admin-live-chapters-${manhwaId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'chapters', filter: `manhwa_id=eq.${manhwaId}` },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+        }
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapter_pages' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [manhwaId, queryClient]);
 
   const addChapter = useMutation({
     mutationFn: async () => {
