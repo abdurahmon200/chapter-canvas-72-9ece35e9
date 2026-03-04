@@ -26,6 +26,26 @@ export default function AdminManhwaManager() {
     },
   });
 
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-live-manhwa')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'manhwas' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-manhwas'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapters' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-manhwas'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapter_pages' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   const saveManhwa = useMutation({
     mutationFn: async () => {
       let cover_url: string | undefined;

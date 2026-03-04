@@ -15,6 +15,19 @@ export default function AdminCommentManager() {
     },
   });
 
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-live-comments')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-comments'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   const deleteComment = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('comments').delete().eq('id', id);

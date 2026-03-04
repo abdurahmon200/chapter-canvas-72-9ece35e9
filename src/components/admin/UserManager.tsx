@@ -19,6 +19,19 @@ export default function AdminUserManager() {
     },
   });
 
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-live-users')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-profiles'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   const toggleVip = useMutation({
     mutationFn: async ({ userId, isVip, expiresAt }: { userId: string; isVip: boolean; expiresAt?: string }) => {
       const { error } = await supabase.from('profiles').update({
