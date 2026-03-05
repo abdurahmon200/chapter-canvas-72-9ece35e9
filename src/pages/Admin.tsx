@@ -22,12 +22,12 @@ export default function Admin() {
       <Tabs defaultValue="manhwas">
         <TabsList className="bg-secondary mb-6">
           <TabsTrigger value="manhwas">Manhwa</TabsTrigger>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="comments">Comments</TabsTrigger>
+          {isAdmin && <TabsTrigger value="users">Foydalanuvchilar</TabsTrigger>}
+          <TabsTrigger value="comments">Izohlar</TabsTrigger>
         </TabsList>
 
         <TabsContent value="manhwas"><AdminManhwaManager /></TabsContent>
-        <TabsContent value="users"><AdminUserManager /></TabsContent>
+        {isAdmin && <TabsContent value="users"><AdminUserManager /></TabsContent>}
         <TabsContent value="comments"><AdminCommentManager /></TabsContent>
       </Tabs>
     </div>
