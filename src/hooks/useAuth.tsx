@@ -7,6 +7,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   isAdmin: boolean;
+  isModerator: boolean;
   profile: {
     username: string | null;
     avatar_url: string | null;
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
   const [profile, setProfile] = useState<AuthContextType['profile']>(null);
 
   const fetchProfile = async (userId: string) => {
@@ -43,9 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const checkAdmin = async (userId: string) => {
-    const { data } = await supabase.rpc('has_role', { _user_id: userId, _role: 'admin' });
-    setIsAdmin(data === true);
+  const checkRoles = async (userId: string) => {
+    const { data: adminData } = await supabase.rpc('has_role', { _user_id: userId, _role: 'admin' });
+    setIsAdmin(adminData === true);
+    const { data: modData } = await supabase.rpc('has_role', { _user_id: userId, _role: 'moderator' });
+    setIsModerator(modData === true);
   };
 
   useEffect(() => {
@@ -55,11 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         setTimeout(() => {
           fetchProfile(session.user.id);
-          checkAdmin(session.user.id);
+          checkRoles(session.user.id);
         }, 0);
       } else {
         setProfile(null);
         setIsAdmin(false);
+        setIsModerator(false);
       }
       setLoading(false);
     });
@@ -69,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       if (session?.user) {
         fetchProfile(session.user.id);
-        checkAdmin(session.user.id);
+        checkRoles(session.user.id);
       }
       setLoading(false);
     });
@@ -96,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, isAdmin, profile, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, isAdmin, isModerator, profile, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
