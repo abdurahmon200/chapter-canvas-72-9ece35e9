@@ -51,13 +51,10 @@ export default function Reader() {
   // Increment view count
   useEffect(() => {
     if (manhwaId && chapter?.chapter_number === 1) {
-      supabase.rpc('has_role', { _user_id: '00000000-0000-0000-0000-000000000000', _role: 'user' }).then(() => {
-        // Just use a simple update
-        supabase.from('manhwas').select('view_count').eq('id', manhwaId).single().then(({ data }) => {
-          if (data) {
-            supabase.from('manhwas').update({ view_count: (data.view_count || 0) + 1 }).eq('id', manhwaId);
-          }
-        });
+      supabase.from('manhwas').select('view_count').eq('id', manhwaId).single().then(({ data }) => {
+        if (data) {
+          supabase.from('manhwas').update({ view_count: (data.view_count || 0) + 1 }).eq('id', manhwaId);
+        }
       });
     }
   }, [manhwaId, chapter]);
@@ -66,16 +63,19 @@ export default function Reader() {
   const prevChapter = currentIndex > 0 ? allChapters?.[currentIndex - 1] : null;
   const nextChapter = currentIndex >= 0 && allChapters && currentIndex < allChapters.length - 1 ? allChapters[currentIndex + 1] : null;
 
+  // Check if this chapter is a PDF (page_number = 0)
+  const isPdf = pages && pages.length === 1 && pages[0].page_number === 0;
+
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
       <div className="sticky top-0 z-50 glass-card border-b border-border">
         <div className="container mx-auto px-4 flex items-center justify-between h-12">
           <Button variant="ghost" size="sm" asChild>
-            <Link to={`/manhwa/${manhwaId}`}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
+            <Link to={`/manhwa/${manhwaId}`}><ArrowLeft className="h-4 w-4 mr-1" /> Orqaga</Link>
           </Button>
           <span className="text-sm font-medium text-foreground">
-            Chapter {chapter?.chapter_number} {chapter?.title && `- ${chapter.title}`}
+            Bob {chapter?.chapter_number} {chapter?.title && `- ${chapter.title}`}
           </span>
           <div className="w-20" />
         </div>
@@ -83,18 +83,25 @@ export default function Reader() {
 
       {/* Pages */}
       <div className="max-w-3xl mx-auto">
-        {pages && pages.length > 0 ? (
+        {isPdf ? (
+          <iframe
+            src={pages[0].image_url}
+            className="w-full min-h-screen border-0"
+            title={`Chapter ${chapter?.chapter_number}`}
+          />
+        ) : pages && pages.length > 0 ? (
           pages.map((page) => (
             <img
               key={page.id}
               src={page.image_url}
-              alt={`Page ${page.page_number}`}
-              className="w-full"
+              alt={`Sahifa ${page.page_number}`}
+              className="w-full block"
               loading="lazy"
+              style={{ imageRendering: 'auto' }}
             />
           ))
         ) : (
-          <div className="text-center py-20 text-muted-foreground">No pages in this chapter.</div>
+          <div className="text-center py-20 text-muted-foreground">Bu bobda sahifalar yo'q.</div>
         )}
       </div>
 
@@ -102,16 +109,16 @@ export default function Reader() {
       <div className="container mx-auto px-4 py-6 flex items-center justify-between">
         {prevChapter ? (
           <Button variant="outline" onClick={() => navigate(`/read/${manhwaId}/${prevChapter.id}`)}>
-            <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+            <ChevronLeft className="h-4 w-4 mr-1" /> Oldingi
           </Button>
         ) : <div />}
         {nextChapter ? (
           <Button className="gradient-primary text-primary-foreground" onClick={() => navigate(`/read/${manhwaId}/${nextChapter.id}`)}>
-            Next <ChevronRight className="h-4 w-4 ml-1" />
+            Keyingi <ChevronRight className="h-4 w-4 ml-1" />
           </Button>
         ) : (
           <Button variant="outline" asChild>
-            <Link to={`/manhwa/${manhwaId}`}>Back to Details</Link>
+            <Link to={`/manhwa/${manhwaId}`}>Tafsilotlarga qaytish</Link>
           </Button>
         )}
       </div>

@@ -5,7 +5,7 @@ import { BookOpen, Search, User, Shield, LogOut, Crown, Menu, X } from 'lucide-r
 import { useState } from 'react';
 
 export default function Navbar() {
-  const { user, isAdmin, profile, signOut } = useAuth();
+  const { user, isAdmin, isModerator, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -34,9 +34,9 @@ export default function Navbar() {
           </Button>
           {user ? (
             <>
-              {isAdmin && (
+              {(isAdmin || isModerator) && (
                 <Button variant="ghost" size="sm" onClick={() => navigate('/admin')} className="text-primary">
-                  <Shield className="h-4 w-4 mr-1" /> Admin
+                  <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Panel'}
                 </Button>
               )}
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
@@ -68,7 +68,7 @@ export default function Navbar() {
           <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Browse</Link>
           {user ? (
             <>
-              {isAdmin && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
+              {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
             </>

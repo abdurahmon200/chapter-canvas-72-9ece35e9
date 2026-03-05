@@ -23,10 +23,11 @@ export default function Login() {
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success('Welcome back!');
-      // Check if user is admin and redirect accordingly
-      const { data } = await supabase.rpc('has_role', { _user_id: (await supabase.auth.getUser()).data.user?.id!, _role: 'admin' });
-      if (data === true) {
+      toast.success('Xush kelibsiz!');
+      const userId = (await supabase.auth.getUser()).data.user?.id!;
+      const { data: isAdminData } = await supabase.rpc('has_role', { _user_id: userId, _role: 'admin' });
+      const { data: isModData } = await supabase.rpc('has_role', { _user_id: userId, _role: 'moderator' });
+      if (isAdminData === true || isModData === true) {
         navigate('/admin');
       } else {
         navigate('/');
