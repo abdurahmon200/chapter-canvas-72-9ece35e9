@@ -5,7 +5,7 @@ import { BookOpen, Search, User, Shield, LogOut, Crown, Menu, X } from 'lucide-r
 import { useState } from 'react';
 
 export default function Navbar() {
-  const { user, isAdmin, profile, signOut } = useAuth();
+  const { user, isAdmin, isModerator, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
