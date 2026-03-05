@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, ImagePlus } from 'lucide-react';
+import { Plus, Trash2, ImagePlus, FileText, Crown, CrownIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 
 interface ChapterManagerProps {
   manhwaId: string;
@@ -18,7 +19,9 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
   const [chapterTitle, setChapterTitle] = useState('');
   const [isVip, setIsVip] = useState(false);
   const [pageFiles, setPageFiles] = useState<FileList | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploadingChapter, setUploadingChapter] = useState<string | null>(null);
+  const [uploadMode, setUploadMode] = useState<'images' | 'pdf'>('images');
   const [uploading, setUploading] = useState(false);
 
   const { data: chapters } = useQuery({
@@ -32,21 +35,14 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
   useEffect(() => {
     const channel = supabase
       .channel(`admin-live-chapters-${manhwaId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'chapters', filter: `manhwa_id=eq.${manhwaId}` },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
-        }
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapters', filter: `manhwa_id=eq.${manhwaId}` }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chapter_pages' }, () => {
         queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
       })
       .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, [manhwaId, queryClient]);
 
   const addChapter = useMutation({
@@ -64,7 +60,7 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       setChapterNum('');
       setChapterTitle('');
       setIsVip(false);
-      toast.success('Chapter added!');
+      toast.success('Bob qo\'shildi!');
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -76,8 +72,20 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
-      toast.success('Chapter deleted');
+      toast.success('Bob o\'chirildi');
     },
+  });
+
+  const toggleChapterVip = useMutation({
+    mutationFn: async ({ chapterId, newVip }: { chapterId: string; newVip: boolean }) => {
+      const { error } = await supabase.from('chapters').update({ is_vip: newVip }).eq('id', chapterId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+      toast.success('VIP holati yangilandi');
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const uploadPages = async (chapterId: string) => {
@@ -99,8 +107,41 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
         });
         if (insertError) throw insertError;
       }
-      toast.success(`${sorted.length} pages uploaded!`);
+      toast.success(`${sorted.length} ta sahifa yuklandi!`);
       setPageFiles(null);
+      setUploadingChapter(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+    setUploading(false);
+  };
+
+  const uploadPdf = async (chapterId: string) => {
+    if (!pdfFile) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('pdf', pdfFile);
+      formData.append('chapter_id', chapterId);
+      formData.append('manhwa_id', manhwaId);
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      
+      const res = await fetch(`https://${projectId}.supabase.co/functions/v1/process-pdf`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session?.access_token}`,
+        },
+        body: formData,
+      });
+      
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'PDF yuklashda xatolik');
+      
+      toast.success('PDF muvaffaqiyatli yuklandi!');
+      setPdfFile(null);
       setUploadingChapter(null);
       queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
     } catch (e: any) {
@@ -111,18 +152,18 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="font-heading text-sm font-semibold text-foreground">Chapters</h3>
+      <h3 className="font-heading text-sm font-semibold text-foreground">Boblar</h3>
 
       {/* Add chapter */}
       <div className="flex flex-wrap gap-2 items-end">
-        <div className="w-20"><Label className="text-xs">Number</Label><Input type="number" value={chapterNum} onChange={(e) => setChapterNum(e.target.value)} className="bg-secondary border-border h-8 text-xs" /></div>
-        <div className="flex-1 min-w-[120px]"><Label className="text-xs">Title</Label><Input value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)} placeholder="Optional" className="bg-secondary border-border h-8 text-xs" /></div>
+        <div className="w-20"><Label className="text-xs">Raqam</Label><Input type="number" value={chapterNum} onChange={(e) => setChapterNum(e.target.value)} className="bg-secondary border-border h-8 text-xs" /></div>
+        <div className="flex-1 min-w-[120px]"><Label className="text-xs">Sarlavha</Label><Input value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)} placeholder="Ixtiyoriy" className="bg-secondary border-border h-8 text-xs" /></div>
         <div className="flex items-center gap-2">
           <Label className="text-xs">VIP</Label>
           <Switch checked={isVip} onCheckedChange={setIsVip} />
         </div>
         <Button size="sm" onClick={() => addChapter.mutate()} disabled={!chapterNum} className="h-8 text-xs gradient-primary text-primary-foreground">
-          <Plus className="h-3 w-3 mr-1" /> Add
+          <Plus className="h-3 w-3 mr-1" /> Qo'shish
         </Button>
       </div>
 
@@ -131,12 +172,26 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
         {chapters?.map((ch: any) => (
           <div key={ch.id} className="p-2 rounded border border-border bg-secondary/50 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-foreground">
-                Ch. {ch.chapter_number} {ch.title && `- ${ch.title}`}
-                {ch.is_vip && <span className="ml-1 text-vip">(VIP)</span>}
-                <span className="ml-2 text-muted-foreground">({ch.chapter_pages?.[0]?.count || 0} pages)</span>
+              <span className="text-xs text-foreground flex items-center gap-1">
+                Bob {ch.chapter_number} {ch.title && `- ${ch.title}`}
+                {ch.is_vip && (
+                  <Badge className="gradient-vip text-vip-foreground border-0 text-[10px] ml-1">
+                    <Crown className="h-2 w-2 mr-0.5" /> VIP
+                  </Badge>
+                )}
+                <span className="ml-2 text-muted-foreground">({ch.chapter_pages?.[0]?.count || 0} sahifa)</span>
               </span>
-              <div className="flex gap-1">
+              <div className="flex gap-1 items-center">
+                {/* VIP Toggle */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`h-6 w-6 ${ch.is_vip ? 'text-vip' : 'text-muted-foreground'}`}
+                  onClick={() => toggleChapterVip.mutate({ chapterId: ch.id, newVip: !ch.is_vip })}
+                  title={ch.is_vip ? 'Bepul qilish' : 'VIP qilish'}
+                >
+                  <CrownIcon className="h-3 w-3" />
+                </Button>
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setUploadingChapter(uploadingChapter === ch.id ? null : ch.id)}>
                   <ImagePlus className="h-3 w-3" />
                 </Button>
@@ -146,11 +201,42 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
               </div>
             </div>
             {uploadingChapter === ch.id && (
-              <div className="flex gap-2 items-center">
-                <Input type="file" accept="image/*" multiple onChange={(e) => setPageFiles(e.target.files)} className="bg-secondary border-border h-8 text-xs flex-1" />
-                <Button size="sm" className="h-8 text-xs" onClick={() => uploadPages(ch.id)} disabled={uploading || !pageFiles}>
-                  {uploading ? 'Uploading...' : 'Upload'}
-                </Button>
+              <div className="space-y-2">
+                {/* Upload mode toggle */}
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant={uploadMode === 'images' ? 'default' : 'outline'}
+                    className={`h-7 text-xs ${uploadMode === 'images' ? 'gradient-primary text-primary-foreground' : ''}`}
+                    onClick={() => setUploadMode('images')}
+                  >
+                    <ImagePlus className="h-3 w-3 mr-1" /> Rasmlar
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={uploadMode === 'pdf' ? 'default' : 'outline'}
+                    className={`h-7 text-xs ${uploadMode === 'pdf' ? 'gradient-primary text-primary-foreground' : ''}`}
+                    onClick={() => setUploadMode('pdf')}
+                  >
+                    <FileText className="h-3 w-3 mr-1" /> PDF
+                  </Button>
+                </div>
+                
+                {uploadMode === 'images' ? (
+                  <div className="flex gap-2 items-center">
+                    <Input type="file" accept="image/*" multiple onChange={(e) => setPageFiles(e.target.files)} className="bg-secondary border-border h-8 text-xs flex-1" />
+                    <Button size="sm" className="h-8 text-xs" onClick={() => uploadPages(ch.id)} disabled={uploading || !pageFiles}>
+                      {uploading ? 'Yuklanmoqda...' : 'Yuklash'}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 items-center">
+                    <Input type="file" accept="application/pdf" onChange={(e) => setPdfFile(e.target.files?.[0] || null)} className="bg-secondary border-border h-8 text-xs flex-1" />
+                    <Button size="sm" className="h-8 text-xs" onClick={() => uploadPdf(ch.id)} disabled={uploading || !pdfFile}>
+                      {uploading ? 'Yuklanmoqda...' : 'PDF Yuklash'}
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
