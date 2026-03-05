@@ -7,10 +7,10 @@ import AdminUserManager from '@/components/admin/UserManager';
 import AdminCommentManager from '@/components/admin/CommentManager';
 
 export default function Admin() {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, isModerator } = useAuth();
 
   if (loading) return null;
-  if (!user || !isAdmin) return <Navigate to="/" />;
+  if (!user || (!isAdmin && !isModerator)) return <Navigate to="/" />;
 
   return (
     <div className="container mx-auto px-4 py-8">
