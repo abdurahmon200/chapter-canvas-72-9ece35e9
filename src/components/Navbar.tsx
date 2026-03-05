@@ -34,9 +34,9 @@ export default function Navbar() {
           </Button>
           {user ? (
             <>
-              {isAdmin && (
+              {(isAdmin || isModerator) && (
                 <Button variant="ghost" size="sm" onClick={() => navigate('/admin')} className="text-primary">
-                  <Shield className="h-4 w-4 mr-1" /> Admin
+                  <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Panel'}
                 </Button>
               )}
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
