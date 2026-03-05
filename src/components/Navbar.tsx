@@ -68,7 +68,7 @@ export default function Navbar() {
           <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Browse</Link>
           {user ? (
             <>
-              {isAdmin && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
+              {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
             </>
