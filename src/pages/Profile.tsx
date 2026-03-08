@@ -111,14 +111,12 @@ export default function Profile() {
               <Coins className="h-5 w-5" /> {(userProfile as any)?.coins ?? 0}
             </div>
             <p className="text-xs text-muted-foreground">tanga</p>
-            <a
-              href="https://t.me/axibro_admin"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={() => setCoinShopOpen(true)}
               className="inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-colors"
             >
               Tanga sotib olish
-            </a>
+            </button>
           </div>
         </div>
       </motion.div>
