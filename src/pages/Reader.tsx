@@ -184,7 +184,7 @@ export default function Reader() {
       {/* Pages - protected content */}
       <div
         id="reader-content"
-        className="max-w-3xl mx-auto"
+        className="max-w-3xl mx-auto relative"
         style={{
           userSelect: 'none',
           WebkitUserSelect: 'none',
@@ -192,6 +192,7 @@ export default function Reader() {
           pointerEvents: 'auto',
         }}
         onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
       >
         {isPdf ? (
           <PdfViewer url={pages[0].image_url} />
