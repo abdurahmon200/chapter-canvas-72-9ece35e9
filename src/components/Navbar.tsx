@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Search, User, Shield, LogOut, Crown, Menu, X } from 'lucide-react';
+import { BookOpen, Search, User, Shield, LogOut, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Navbar() {
@@ -22,7 +22,6 @@ export default function Navbar() {
           <span className="font-heading text-xl font-bold text-foreground">ManhwaVerse</span>
         </Link>
 
-        {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
           <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Browse</Link>
           <Link to="/browse?sort=popular" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Popular</Link>
@@ -42,7 +41,6 @@ export default function Navbar() {
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
                 <User className="h-4 w-4 mr-1" />
                 {profile?.username || 'Profile'}
-                {profile?.is_vip && <Crown className="h-3 w-3 ml-1 text-vip" />}
               </Button>
               <Button variant="ghost" size="icon" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
@@ -56,13 +54,11 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu toggle */}
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </Button>
       </div>
 
-      {/* Mobile menu */}
       {menuOpen && (
         <div className="md:hidden border-t border-border bg-card px-4 py-4 flex flex-col gap-3">
           <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Browse</Link>

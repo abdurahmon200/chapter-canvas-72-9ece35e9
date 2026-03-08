@@ -2,8 +2,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Link, Navigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Crown, BookOpen, Clock } from 'lucide-react';
+import { BookOpen, Clock } from 'lucide-react';
 
 export default function Profile() {
   const { user, loading, profile } = useAuth();
@@ -26,30 +25,20 @@ export default function Profile() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-2xl">
-      {/* Profile header */}
       <div className="glass-card rounded-xl p-6 mb-8">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-2xl font-heading font-bold text-primary">
             {(profile?.username || user.email || '?')[0].toUpperCase()}
           </div>
           <div>
-            <h1 className="font-heading text-xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="font-heading text-xl font-bold text-foreground">
               {profile?.username || 'User'}
-              {profile?.is_vip && (
-                <Badge className="gradient-vip text-vip-foreground border-0">
-                  <Crown className="h-3 w-3 mr-0.5" /> VIP
-                </Badge>
-              )}
             </h1>
             <p className="text-sm text-muted-foreground">{user.email}</p>
-            {profile?.is_vip && profile.vip_expires_at && (
-              <p className="text-xs text-vip mt-1">VIP until {new Date(profile.vip_expires_at).toLocaleDateString()}</p>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Reading History */}
       <section>
         <h2 className="font-heading text-lg font-bold text-foreground mb-4 flex items-center gap-2">
           <Clock className="h-5 w-5 text-primary" /> Reading History

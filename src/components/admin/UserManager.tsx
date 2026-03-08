@@ -3,13 +3,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Crown, CrownIcon, Shield, ShieldCheck } from 'lucide-react';
+import { Shield, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
 export default function AdminUserManager() {
   const queryClient = useQueryClient();
-  const [vipDates, setVipDates] = useState<Record<string, string>>({});
   const [searchId, setSearchId] = useState('');
 
   const { data: profiles } = useQuery({
@@ -20,7 +19,6 @@ export default function AdminUserManager() {
     },
   });
 
-  // Fetch roles for all users
   const { data: userRoles } = useQuery({
     queryKey: ['admin-user-roles'],
     queryFn: async () => {
@@ -42,29 +40,12 @@ export default function AdminUserManager() {
     return () => { supabase.removeChannel(channel); };
   }, [queryClient]);
 
-  const toggleVip = useMutation({
-    mutationFn: async ({ userId, isVip, expiresAt }: { userId: string; isVip: boolean; expiresAt?: string }) => {
-      const { error } = await supabase.from('profiles').update({
-        is_vip: isVip,
-        vip_expires_at: isVip && expiresAt ? expiresAt : null,
-      }).eq('user_id', userId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-profiles'] });
-      toast.success('VIP holati yangilandi');
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const toggleModerator = useMutation({
     mutationFn: async ({ userId, isMod }: { userId: string; isMod: boolean }) => {
       if (isMod) {
-        // Remove moderator role
         const { error } = await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', 'moderator');
         if (error) throw error;
       } else {
-        // Add moderator role
         const { error } = await supabase.from('user_roles').insert({ user_id: userId, role: 'moderator' });
         if (error) throw error;
       }
@@ -114,40 +95,18 @@ export default function AdminUserManager() {
                     {p.username || 'Anonim'}
                     {isAdmin && <Badge className="bg-primary text-primary-foreground border-0 text-[10px]"><Shield className="h-2 w-2 mr-0.5" /> Admin</Badge>}
                     {isMod && <Badge className="bg-accent text-accent-foreground border-0 text-[10px]"><ShieldCheck className="h-2 w-2 mr-0.5" /> Moderator</Badge>}
-                    {p.is_vip && <Badge className="gradient-vip text-vip-foreground border-0 text-[10px]"><Crown className="h-2 w-2 mr-0.5" /> VIP</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">{p.user_id}</p>
                 </div>
               </div>
               
               <div className="flex items-center gap-2 flex-wrap ml-11">
-                {/* VIP controls */}
-                {!p.is_vip ? (
-                  <>
-                    <Input
-                      type="date"
-                      value={vipDates[p.user_id] || ''}
-                      onChange={(e) => setVipDates({ ...vipDates, [p.user_id]: e.target.value })}
-                      className="bg-secondary border-border h-8 text-xs w-36"
-                    />
-                    <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => toggleVip.mutate({ userId: p.user_id, isVip: true, expiresAt: vipDates[p.user_id] })}>
-                      <CrownIcon className="h-3 w-3 mr-1" /> VIP berish
-                    </Button>
-                  </>
-                ) : (
-                  <Button size="sm" variant="destructive" className="h-8 text-xs" onClick={() => toggleVip.mutate({ userId: p.user_id, isVip: false })}>
-                    VIP olib tashlash
-                  </Button>
-                )}
-
-                {/* Admin toggle (only super admins can toggle) */}
                 {!isAdmin && (
                   <Button
                     size="sm"
                     variant="outline"
                     className="h-8 text-xs border-primary text-primary"
                     onClick={() => {
-                      // Add admin role
                       supabase.from('user_roles').insert({ user_id: p.user_id, role: 'admin' as any }).then(({ error }) => {
                         if (error) toast.error(error.message);
                         else { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Admin roli berildi'); }
@@ -173,7 +132,6 @@ export default function AdminUserManager() {
                   </Button>
                 )}
 
-                {/* Moderator toggle */}
                 {!isAdmin && (
                   <Button
                     size="sm"
