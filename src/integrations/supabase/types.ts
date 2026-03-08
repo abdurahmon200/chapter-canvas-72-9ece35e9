@@ -51,6 +51,7 @@ export type Database = {
           chapter_number: number
           created_at: string | null
           id: string
+          is_paid: boolean
           manhwa_id: string
           title: string | null
         }
@@ -58,6 +59,7 @@ export type Database = {
           chapter_number: number
           created_at?: string | null
           id?: string
+          is_paid?: boolean
           manhwa_id: string
           title?: string | null
         }
@@ -65,6 +67,7 @@ export type Database = {
           chapter_number?: number
           created_at?: string | null
           id?: string
+          is_paid?: boolean
           manhwa_id?: string
           title?: string | null
         }
@@ -77,6 +80,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      coin_transactions: {
+        Row: {
+          amount: number
+          created_at: string | null
+          description: string | null
+          id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       comments: {
         Row: {
@@ -162,6 +192,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          coins: number
           created_at: string | null
           id: string
           updated_at: string | null
@@ -170,6 +201,7 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          coins?: number
           created_at?: string | null
           id?: string
           updated_at?: string | null
@@ -178,6 +210,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          coins?: number
           created_at?: string | null
           id?: string
           updated_at?: string | null
@@ -251,11 +284,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_coins: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      purchase_chapter: {
+        Args: { p_chapter_id: string; p_user_id: string }
         Returns: boolean
       }
     }
