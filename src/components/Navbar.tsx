@@ -5,11 +5,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { BookOpen, Search, User, Shield, LogOut, Menu, X, Coins } from 'lucide-react';
 import { useState } from 'react';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 
 export default function Navbar() {
   const { user, isAdmin, isModerator, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
 
   const { data: userProfile } = useQuery({
     queryKey: ['navbar-coins', user?.id],
