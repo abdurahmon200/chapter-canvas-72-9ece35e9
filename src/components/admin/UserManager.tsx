@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 export default function AdminUserManager() {
   const queryClient = useQueryClient();
   const [vipDates, setVipDates] = useState<Record<string, string>>({});
+  const [searchId, setSearchId] = useState('');
 
   const { data: profiles } = useQuery({
     queryKey: ['admin-profiles'],
@@ -79,11 +80,25 @@ export default function AdminUserManager() {
     return userRoles?.filter(r => r.user_id === userId).map(r => r.role) || [];
   };
 
+  const filteredProfiles = profiles?.filter((p) => {
+    if (!searchId.trim()) return true;
+    const q = searchId.trim().toLowerCase();
+    return p.user_id.toLowerCase().includes(q) || (p.username || '').toLowerCase().includes(q);
+  });
+
   return (
     <div>
       <h2 className="font-heading text-lg font-semibold text-foreground mb-4">Foydalanuvchilar boshqaruvi</h2>
+      <div className="mb-4">
+        <Input
+          placeholder="Foydalanuvchi ID yoki username bo'yicha qidirish..."
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+          className="bg-secondary border-border max-w-md"
+        />
+      </div>
       <div className="space-y-3">
-        {profiles?.map((p) => {
+        {filteredProfiles?.map((p) => {
           const roles = getUserRoles(p.user_id);
           const isAdmin = roles.includes('admin');
           const isMod = roles.includes('moderator');
@@ -125,7 +140,40 @@ export default function AdminUserManager() {
                   </Button>
                 )}
 
-                {/* Moderator toggle (don't show for admins) */}
+                {/* Admin toggle (only super admins can toggle) */}
+                {!isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs border-primary text-primary"
+                    onClick={() => {
+                      // Add admin role
+                      supabase.from('user_roles').insert({ user_id: p.user_id, role: 'admin' as any }).then(({ error }) => {
+                        if (error) toast.error(error.message);
+                        else { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Admin roli berildi'); }
+                      });
+                    }}
+                  >
+                    <Shield className="h-3 w-3 mr-1" /> Admin qilish
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="h-8 text-xs"
+                    onClick={() => {
+                      supabase.from('user_roles').delete().eq('user_id', p.user_id).eq('role', 'admin' as any).then(({ error }) => {
+                        if (error) toast.error(error.message);
+                        else { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Admin roli olib tashlandi'); }
+                      });
+                    }}
+                  >
+                    <Shield className="h-3 w-3 mr-1" /> Adminlikni olib tashlash
+                  </Button>
+                )}
+
+                {/* Moderator toggle */}
                 {!isAdmin && (
                   <Button
                     size="sm"
@@ -141,7 +189,7 @@ export default function AdminUserManager() {
             </div>
           );
         })}
-        {(!profiles || profiles.length === 0) && <p className="text-sm text-muted-foreground">Hali foydalanuvchilar yo'q.</p>}
+        {(!filteredProfiles || filteredProfiles.length === 0) && <p className="text-sm text-muted-foreground">{searchId ? 'Foydalanuvchi topilmadi.' : 'Hali foydalanuvchilar yo\'q.'}</p>}
       </div>
     </div>
   );
