@@ -51,14 +51,12 @@ export default function Navbar() {
                 <Coins className="h-4 w-4" />
                 {(userProfile as any)?.coins ?? 0}
               </div>
-              <a
-                href="https://t.me/axibro_admin"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => setCoinShopOpen(true)}
                 className="text-xs font-medium px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-colors"
               >
                 Tanga sotib olish
-              </a>
+              </button>
               {(isAdmin || isModerator) && (
                 <Button variant="ghost" size="sm" onClick={() => navigate('/admin')} className="text-primary">
                   <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Panel'}
