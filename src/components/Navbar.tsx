@@ -36,8 +36,8 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden md:flex items-center gap-6">
-          <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Browse</Link>
-          <Link to="/browse?sort=popular" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Popular</Link>
+          <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Ko'rish</Link>
+          <Link to="/browse?sort=popular" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Ommabop</Link>
         </div>
 
         <div className="hidden md:flex items-center gap-3">
