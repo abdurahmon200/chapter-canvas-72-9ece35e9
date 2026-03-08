@@ -5,12 +5,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
+import { Eye, BookOpen, Trash2, Coins, Lock, Crown, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import BookmarkButton from '@/components/BookmarkButton';
 import StarRating from '@/components/StarRating';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 import {
   AlertDialog,
   AlertDialogAction,
