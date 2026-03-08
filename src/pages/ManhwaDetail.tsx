@@ -254,6 +254,40 @@ export default function ManhwaDetail() {
           )) : <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>}
         </div>
       </section>
+
+      {/* Purchase Confirmation Dialog */}
+      <AlertDialog open={purchaseDialog.open} onOpenChange={(open) => { if (!open) setPurchaseDialog({ open: false, chapter: null }); }}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-foreground">
+              <Coins className="h-5 w-5 text-amber-500" /> Tangalik bob
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                <p className="text-muted-foreground">
+                  <strong className="text-foreground">&quot;{manhwa?.title}&quot; - Bob {purchaseDialog.chapter?.chapter_number}</strong> ni o&apos;qish uchun <strong className="text-amber-500">{purchaseDialog.chapter?.coin_cost ?? 3} tanga</strong> sarflanadi.
+                </p>
+                <p className="text-muted-foreground">
+                  Hozirgi balansingiz: <strong className="text-amber-500">{(profile as any)?.coins ?? 0} tanga</strong>
+                </p>
+                {((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) && (
+                  <p className="text-destructive font-medium">⚠️ Tangalaringiz yetarli emas! Tanga sotib oling.</p>
+                )}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border">Bekor qilish</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmPurchase}
+              disabled={((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) || purchaseChapter.isPending}
+              className="bg-amber-500 hover:bg-amber-600 text-white"
+            >
+              {purchaseChapter.isPending ? 'Kutiling...' : `${purchaseDialog.chapter?.coin_cost ?? 3} tanga sarflab o'qish`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
