@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookmarks: {
+        Row: {
+          created_at: string | null
+          id: string
+          manhwa_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          manhwa_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          manhwa_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookmarks_manhwa_id_fkey"
+            columns: ["manhwa_id"]
+            isOneToOne: false
+            referencedRelation: "manhwas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chapter_pages: {
         Row: {
           chapter_id: string
@@ -221,6 +250,38 @@ export type Database = {
           username?: string | null
         }
         Relationships: []
+      }
+      ratings: {
+        Row: {
+          created_at: string | null
+          id: string
+          manhwa_id: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          manhwa_id: string
+          score: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          manhwa_id?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_manhwa_id_fkey"
+            columns: ["manhwa_id"]
+            isOneToOne: false
+            referencedRelation: "manhwas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reading_history: {
         Row: {
