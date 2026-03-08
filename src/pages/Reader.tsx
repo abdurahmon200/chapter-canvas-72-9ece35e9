@@ -9,7 +9,7 @@ import PdfViewer from '@/components/PdfViewer';
 
 export default function Reader() {
   const { manhwaId, chapterId } = useParams<{ manhwaId: string; chapterId: string }>();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
 
   const { data: chapter } = useQuery({
