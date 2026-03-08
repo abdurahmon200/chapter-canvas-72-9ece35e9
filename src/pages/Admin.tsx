@@ -73,6 +73,12 @@ export default function Admin() {
         <TabsContent value="comments">
           <AdminCommentManager />
         </TabsContent>
+
+        {isAdmin && (
+          <TabsContent value="settings">
+            <SettingsManager />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );
