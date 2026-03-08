@@ -147,6 +147,8 @@ export default function Index() {
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const orbScale = useTransform(scrollYProgress, [0, 1], [1, 1.5]);
+  const orbY2 = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const orbY3 = useTransform(scrollYProgress, [0, 1], [0, 200]);
 
   const { data: popular } = useQuery({
     queryKey: ['manhwas-popular'],
@@ -184,11 +186,11 @@ export default function Index() {
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl"
         />
         <motion.div
-          style={{ y: useTransform(scrollYProgress, [0, 1], [0, 80]) }}
+          style={{ y: orbY2 }}
           className="absolute top-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-accent/5 blur-3xl"
         />
         <motion.div
-          style={{ y: useTransform(scrollYProgress, [0, 1], [0, 200]) }}
+          style={{ y: orbY3 }}
           className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full bg-primary/3 blur-3xl"
         />
 

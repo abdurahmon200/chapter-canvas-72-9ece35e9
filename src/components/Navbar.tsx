@@ -36,8 +36,8 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden md:flex items-center gap-6">
-          <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Browse</Link>
-          <Link to="/browse?sort=popular" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Popular</Link>
+          <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Ko'rish</Link>
+          <Link to="/browse?sort=popular" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Ommabop</Link>
         </div>
 
         <div className="hidden md:flex items-center gap-3">
@@ -59,12 +59,12 @@ export default function Navbar() {
               </button>
               {(isAdmin || isModerator) && (
                 <Button variant="ghost" size="sm" onClick={() => navigate('/admin')} className="text-primary">
-                  <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Panel'}
+                   <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Boshqaruv'}
                 </Button>
               )}
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
                 <User className="h-4 w-4 mr-1" />
-                {profile?.username || 'Profile'}
+                 {profile?.username || 'Profil'}
               </Button>
               <Button variant="ghost" size="icon" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
@@ -72,8 +72,8 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>Log In</Button>
-              <Button size="sm" onClick={() => navigate('/register')} className="gradient-primary text-primary-foreground font-semibold">Sign Up</Button>
+               <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>Kirish</Button>
+               <Button size="sm" onClick={() => navigate('/register')} className="gradient-primary text-primary-foreground font-semibold">Ro'yxatdan o'tish</Button>
             </>
           )}
         </div>
@@ -85,7 +85,7 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden border-t border-border bg-card px-4 py-4 flex flex-col gap-3">
-          <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Browse</Link>
+          <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Ko'rish</Link>
           {user ? (
             <>
               <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
@@ -98,13 +98,13 @@ export default function Navbar() {
                 Tanga sotib olish
               </button>
               {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
-              <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
-              <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
+               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profil</Link>
+               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Chiqish</button>
             </>
           ) : (
             <>
-              <Link to="/login" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Log In</Link>
-              <Link to="/register" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Sign Up</Link>
+               <Link to="/login" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Kirish</Link>
+               <Link to="/register" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Ro'yxatdan o'tish</Link>
             </>
           )}
         </div>
