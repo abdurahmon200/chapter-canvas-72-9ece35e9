@@ -28,6 +28,7 @@ export default function ManhwaDetail() {
   const { user, isAdmin } = useAuth();
   const [comment, setComment] = useState('');
   const [purchaseDialog, setPurchaseDialog] = useState<{ open: boolean; chapter: any | null }>({ open: false, chapter: null });
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
