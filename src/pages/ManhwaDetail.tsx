@@ -8,11 +8,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Star, Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function ManhwaDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, isAdmin } = useAuth();
   const [comment, setComment] = useState('');
+  const [purchaseDialog, setPurchaseDialog] = useState<{ open: boolean; chapter: any | null }>({ open: false, chapter: null });
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -109,24 +120,28 @@ export default function ManhwaDetail() {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Already purchased
     if (purchasedChapters?.includes(ch.id)) {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Admin/moderator bypass
     if (isAdmin) {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Not logged in
     if (!user) {
       toast.error('Tangalik bobni o\'qish uchun tizimga kiring!');
       navigate('/login');
       return;
     }
-    // Purchase
-    purchaseChapter.mutate(ch.id);
+    // Show confirmation dialog
+    setPurchaseDialog({ open: true, chapter: ch });
+  };
+
+  const confirmPurchase = () => {
+    if (purchaseDialog.chapter) {
+      purchaseChapter.mutate(purchaseDialog.chapter.id);
+    }
+    setPurchaseDialog({ open: false, chapter: null });
   };
 
   if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div>;
@@ -239,6 +254,40 @@ export default function ManhwaDetail() {
           )) : <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>}
         </div>
       </section>
+
+      {/* Purchase Confirmation Dialog */}
+      <AlertDialog open={purchaseDialog.open} onOpenChange={(open) => { if (!open) setPurchaseDialog({ open: false, chapter: null }); }}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-foreground">
+              <Coins className="h-5 w-5 text-amber-500" /> Tangalik bob
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                <p className="text-muted-foreground">
+                  <strong className="text-foreground">&quot;{manhwa?.title}&quot; - Bob {purchaseDialog.chapter?.chapter_number}</strong> ni o&apos;qish uchun <strong className="text-amber-500">{purchaseDialog.chapter?.coin_cost ?? 3} tanga</strong> sarflanadi.
+                </p>
+                <p className="text-muted-foreground">
+                  Hozirgi balansingiz: <strong className="text-amber-500">{(profile as any)?.coins ?? 0} tanga</strong>
+                </p>
+                {((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) && (
+                  <p className="text-destructive font-medium">⚠️ Tangalaringiz yetarli emas! Tanga sotib oling.</p>
+                )}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border">Bekor qilish</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmPurchase}
+              disabled={((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) || purchaseChapter.isPending}
+              className="bg-amber-500 hover:bg-amber-600 text-white"
+            >
+              {purchaseChapter.isPending ? 'Kutiling...' : `${purchaseDialog.chapter?.coin_cost ?? 3} tanga sarflab o'qish`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
