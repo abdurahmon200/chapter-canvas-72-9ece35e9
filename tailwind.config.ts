@@ -52,7 +52,6 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         sidebar: {
-        sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
           primary: "hsl(var(--sidebar-primary))",
