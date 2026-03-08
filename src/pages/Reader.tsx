@@ -39,6 +39,44 @@ export default function Reader() {
     enabled: !!manhwaId,
   });
 
+  // Content protection: disable right-click, drag, keyboard shortcuts
+  useEffect(() => {
+    const preventContext = (e: MouseEvent) => e.preventDefault();
+    const preventDrag = (e: DragEvent) => e.preventDefault();
+    const preventKeys = (e: KeyboardEvent) => {
+      // Block PrintScreen, Ctrl+S, Ctrl+P, Ctrl+Shift+I, F12
+      if (
+        e.key === 'PrintScreen' ||
+        (e.ctrlKey && (e.key === 's' || e.key === 'S' || e.key === 'p' || e.key === 'P')) ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J')) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    // Hide content when tab loses focus (screen recording deterrent)
+    const handleVisibility = () => {
+      const contentEl = document.getElementById('reader-content');
+      if (contentEl) {
+        contentEl.style.visibility = document.hidden ? 'hidden' : 'visible';
+      }
+    };
+
+    document.addEventListener('contextmenu', preventContext);
+    document.addEventListener('dragstart', preventDrag);
+    document.addEventListener('keydown', preventKeys);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('contextmenu', preventContext);
+      document.removeEventListener('dragstart', preventDrag);
+      document.removeEventListener('keydown', preventKeys);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   // Save reading history
   useEffect(() => {
     if (user && manhwaId && chapterId) {
