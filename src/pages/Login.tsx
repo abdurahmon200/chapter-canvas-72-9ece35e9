@@ -40,8 +40,8 @@ export default function Login() {
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center">
           <BookOpen className="h-10 w-10 text-primary mx-auto mb-3" />
-          <h1 className="font-heading text-2xl font-bold text-foreground">Welcome Back</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in to continue reading</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">Xush kelibsiz</h1>
+          <p className="text-sm text-muted-foreground mt-1">Hisobingizga kiring</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
