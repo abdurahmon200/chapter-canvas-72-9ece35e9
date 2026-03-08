@@ -1,0 +1,1 @@
+INSERT INTO public.site_settings (key, value) VALUES ('coin_packages', '[{"coins":100,"price":"10 000 so''m"},{"coins":500,"price":"50 000 so''m"},{"coins":1000,"price":"100 000 so''m"}]');
