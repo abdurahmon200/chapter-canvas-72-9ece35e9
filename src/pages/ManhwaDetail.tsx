@@ -5,12 +5,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
+import { Eye, BookOpen, Trash2, Coins, Lock, Crown, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import BookmarkButton from '@/components/BookmarkButton';
 import StarRating from '@/components/StarRating';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +28,7 @@ export default function ManhwaDetail() {
   const { user, isAdmin } = useAuth();
   const [comment, setComment] = useState('');
   const [purchaseDialog, setPurchaseDialog] = useState<{ open: boolean; chapter: any | null }>({ open: false, chapter: null });
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -260,42 +262,58 @@ export default function ManhwaDetail() {
 
       {/* Purchase Confirmation Dialog */}
       <AlertDialog open={purchaseDialog.open} onOpenChange={(open) => { if (!open) setPurchaseDialog({ open: false, chapter: null }); }}>
-        <AlertDialogContent className="bg-card border-border">
+        <AlertDialogContent className="bg-card border-border max-w-sm sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-foreground">
-              <Coins className="h-5 w-5 text-amber-500" /> Tangalik bob
+            <div className="flex justify-center mb-2">
+              <Crown className="h-10 w-10 text-amber-500" />
+            </div>
+            <AlertDialogTitle className="text-center text-xl font-heading text-amber-500">
+              Premium bob
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
-              <div className="space-y-2">
-                <p className="text-muted-foreground">
-                  <strong className="text-foreground">&quot;{manhwa?.title}&quot; - Bob {purchaseDialog.chapter?.chapter_number}</strong> ni o&apos;qish uchun <strong className="text-amber-500">{purchaseDialog.chapter?.coin_cost ?? 3} tanga</strong> sarflanadi.
+              <div className="text-center space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  <strong className="text-foreground">{manhwa?.title}</strong>: mangasining{' '}
+                  <strong className="text-primary">{purchaseDialog.chapter?.chapter_number}-bobi</strong>{' '}
+                  pullik kontent hisoblanadi.
                 </p>
-                <p className="text-muted-foreground">
-                  Hozirgi balansingiz: <strong className="text-amber-500">{(profile as any)?.coins ?? 0} tanga</strong>
-                </p>
-                {((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) && (
-                  <div className="space-y-1">
-                    <p className="text-destructive font-medium">⚠️ Tangalaringiz yetarli emas!</p>
-                    <a href="https://t.me/axibro_admin" target="_blank" rel="noopener noreferrer" className="text-sm text-amber-500 underline">
-                      Tanga sotib olish →
-                    </a>
-                  </div>
-                )}
+                <div className="rounded-lg border border-border bg-secondary/50 px-4 py-3 text-sm text-foreground">
+                  Narx: <strong className="text-amber-500">{purchaseDialog.chapter?.coin_cost ?? 3} tanga</strong>
+                  <span className="text-muted-foreground ml-2">(Balansingiz: {(profile as any)?.coins ?? 0})</span>
+                </div>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="border-border">Bekor qilish</AlertDialogCancel>
-            <AlertDialogAction
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            <Button
               onClick={confirmPurchase}
               disabled={((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) || purchaseChapter.isPending}
-              className="bg-amber-500 hover:bg-amber-600 text-white"
+              className="bg-amber-500 hover:bg-amber-600 text-white gap-1.5"
+              size="sm"
             >
-              {purchaseChapter.isPending ? 'Kutiling...' : `${purchaseDialog.chapter?.coin_cost ?? 3} tanga sarflab o'qish`}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+              <ShoppingCart className="h-4 w-4" />
+              {purchaseChapter.isPending ? 'Kutiling...' : 'Sotib olish'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10 gap-1.5"
+              onClick={() => { setPurchaseDialog({ open: false, chapter: null }); setCoinShopOpen(true); }}
+            >
+              <Coins className="h-4 w-4" />
+              Tangalar sotib olish
+            </Button>
+            <AlertDialogCancel className="border-border gap-1.5" asChild>
+              <Button variant="ghost" size="sm">
+                Bekor qilish
+              </Button>
+            </AlertDialogCancel>
+          </div>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Coin Purchase Shop Dialog */}
+      <CoinPurchaseDialog open={coinShopOpen} onOpenChange={setCoinShopOpen} />
     </div>
   );
 }

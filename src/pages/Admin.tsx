@@ -1,12 +1,13 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Shield, LayoutDashboard, BookOpen, Users, MessageSquare } from 'lucide-react';
+import { Shield, LayoutDashboard, BookOpen, Users, MessageSquare, Settings } from 'lucide-react';
 import AdminManhwaManager from '@/components/admin/ManhwaManager';
 import AdminUserManager from '@/components/admin/UserManager';
 import AdminCommentManager from '@/components/admin/CommentManager';
 import StatsOverview from '@/components/admin/StatsOverview';
 import ActivityFeed from '@/components/admin/ActivityFeed';
+import SettingsManager from '@/components/admin/SettingsManager';
 
 export default function Admin() {
   const { user, loading, isAdmin, isModerator } = useAuth();
@@ -45,6 +46,11 @@ export default function Admin() {
           <TabsTrigger value="comments" className="gap-1.5 text-xs sm:text-sm">
             <MessageSquare className="h-3.5 w-3.5" /> Izohlar
           </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="settings" className="gap-1.5 text-xs sm:text-sm">
+              <Settings className="h-3.5 w-3.5" /> Sozlamalar
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="dashboard">
@@ -67,6 +73,12 @@ export default function Admin() {
         <TabsContent value="comments">
           <AdminCommentManager />
         </TabsContent>
+
+        {isAdmin && (
+          <TabsContent value="settings">
+            <SettingsManager />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

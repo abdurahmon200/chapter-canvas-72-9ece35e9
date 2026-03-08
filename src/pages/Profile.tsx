@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -5,9 +6,11 @@ import { Link, Navigate } from 'react-router-dom';
 import { BookOpen, Clock, Coins, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 
 export default function Profile() {
   const { user, loading, profile } = useAuth();
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
 
   const { data: userProfile } = useQuery({
     queryKey: ['profile-coins', user?.id],
@@ -108,14 +111,12 @@ export default function Profile() {
               <Coins className="h-5 w-5" /> {(userProfile as any)?.coins ?? 0}
             </div>
             <p className="text-xs text-muted-foreground">tanga</p>
-            <a
-              href="https://t.me/axibro_admin"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={() => setCoinShopOpen(true)}
               className="inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-colors"
             >
               Tanga sotib olish
-            </a>
+            </button>
           </div>
         </div>
       </motion.div>
@@ -217,6 +218,8 @@ export default function Profile() {
           )}
         </TabsContent>
       </Tabs>
+
+      <CoinPurchaseDialog open={coinShopOpen} onOpenChange={setCoinShopOpen} />
     </div>
   );
 }
