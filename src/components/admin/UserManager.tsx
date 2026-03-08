@@ -80,11 +80,25 @@ export default function AdminUserManager() {
     return userRoles?.filter(r => r.user_id === userId).map(r => r.role) || [];
   };
 
+  const filteredProfiles = profiles?.filter((p) => {
+    if (!searchId.trim()) return true;
+    const q = searchId.trim().toLowerCase();
+    return p.user_id.toLowerCase().includes(q) || (p.username || '').toLowerCase().includes(q);
+  });
+
   return (
     <div>
       <h2 className="font-heading text-lg font-semibold text-foreground mb-4">Foydalanuvchilar boshqaruvi</h2>
+      <div className="mb-4">
+        <Input
+          placeholder="Foydalanuvchi ID yoki username bo'yicha qidirish..."
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+          className="bg-secondary border-border max-w-md"
+        />
+      </div>
       <div className="space-y-3">
-        {profiles?.map((p) => {
+        {filteredProfiles?.map((p) => {
           const roles = getUserRoles(p.user_id);
           const isAdmin = roles.includes('admin');
           const isMod = roles.includes('moderator');
