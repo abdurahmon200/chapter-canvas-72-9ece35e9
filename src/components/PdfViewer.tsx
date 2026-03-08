@@ -77,15 +77,16 @@ export default function PdfViewer({ url }: PdfViewerProps) {
   }
 
   return (
-    <div>
+    <div style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}>
       {pageImages.map((src, i) => (
         <img
           key={i}
           src={src}
           alt={`Sahifa ${i + 1}`}
-          className="w-full block"
+          className="w-full block pointer-events-none"
           loading="lazy"
-          style={{ imageRendering: 'auto' }}
+          draggable={false}
+          style={{ imageRendering: 'auto', WebkitTouchCallout: 'none' }}
         />
       ))}
     </div>
