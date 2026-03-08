@@ -49,6 +49,7 @@ export type Database = {
       chapters: {
         Row: {
           chapter_number: number
+          coin_cost: number
           created_at: string | null
           id: string
           is_paid: boolean
@@ -57,6 +58,7 @@ export type Database = {
         }
         Insert: {
           chapter_number: number
+          coin_cost?: number
           created_at?: string | null
           id?: string
           is_paid?: boolean
@@ -65,6 +67,7 @@ export type Database = {
         }
         Update: {
           chapter_number?: number
+          coin_cost?: number
           created_at?: string | null
           id?: string
           is_paid?: boolean
