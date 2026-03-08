@@ -53,11 +53,11 @@ export default function Login() {
             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="bg-secondary border-border" />
           </div>
           <Button type="submit" className="w-full gradient-primary text-primary-foreground font-semibold" disabled={loading}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Sign In'}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Kirish'}
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          Don't have an account? <Link to="/register" className="text-primary hover:underline">Sign up</Link>
+          Hisobingiz yo'qmi? <Link to="/register" className="text-primary hover:underline">Ro'yxatdan o'tish</Link>
         </p>
       </div>
     </div>
