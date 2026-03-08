@@ -5,9 +5,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Star, Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
+import { Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
+import BookmarkButton from '@/components/BookmarkButton';
+import StarRating from '@/components/StarRating';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,7 +57,6 @@ export default function ManhwaDetail() {
     enabled: !!user,
   });
 
-  // Check which paid chapters user already purchased
   const { data: purchasedChapters } = useQuery({
     queryKey: ['purchased-chapters', user?.id, id],
     queryFn: async () => {
@@ -102,7 +104,7 @@ export default function ManhwaDetail() {
     onSuccess: () => {
       setComment('');
       queryClient.invalidateQueries({ queryKey: ['comments', id] });
-      toast.success('Comment added!');
+      toast.success('Izoh qo\'shildi!');
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -116,15 +118,7 @@ export default function ManhwaDetail() {
   });
 
   const handleChapterClick = (ch: any) => {
-    if (!ch.is_paid) {
-      navigate(`/read/${manhwa!.id}/${ch.id}`);
-      return;
-    }
-    if (purchasedChapters?.includes(ch.id)) {
-      navigate(`/read/${manhwa!.id}/${ch.id}`);
-      return;
-    }
-    if (isAdmin) {
+    if (!ch.is_paid || purchasedChapters?.includes(ch.id) || isAdmin) {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
@@ -133,27 +127,28 @@ export default function ManhwaDetail() {
       navigate('/login');
       return;
     }
-    // Show confirmation dialog
     setPurchaseDialog({ open: true, chapter: ch });
   };
 
   const confirmPurchase = () => {
-    if (purchaseDialog.chapter) {
-      purchaseChapter.mutate(purchaseDialog.chapter.id);
-    }
+    if (purchaseDialog.chapter) purchaseChapter.mutate(purchaseDialog.chapter.id);
     setPurchaseDialog({ open: false, chapter: null });
   };
 
-  if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div>;
+  if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Yuklanmoqda...</div>;
 
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row gap-8 mb-10">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row gap-8 mb-10"
+      >
         <div className="w-48 md:w-64 shrink-0 mx-auto md:mx-0">
-          <div className="aspect-[3/4] rounded-lg overflow-hidden bg-secondary">
+          <div className="aspect-[3/4] rounded-lg overflow-hidden bg-secondary shadow-lg">
             {manhwa.cover_url ? (
-              <img src={manhwa.cover_url} alt={manhwa.title} className="w-full h-full object-cover" />
+              <img src={manhwa.cover_url} alt={manhwa.title} className="w-full h-full object-cover" loading="lazy" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Cover</div>
             )}
@@ -162,35 +157,37 @@ export default function ManhwaDetail() {
         <div className="flex-1 space-y-4">
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-foreground">{manhwa.title}</h1>
           {manhwa.author && <p className="text-muted-foreground">by <span className="text-foreground">{manhwa.author}</span></p>}
-          <div className="flex items-center gap-4 text-sm">
-            {manhwa.rating != null && manhwa.rating > 0 && (
-              <span className="flex items-center gap-1 text-accent"><Star className="h-4 w-4 fill-accent" />{Number(manhwa.rating).toFixed(1)}</span>
-            )}
+
+          {/* Rating */}
+          <StarRating manhwaId={manhwa.id} currentRating={manhwa.rating} />
+
+          <div className="flex items-center gap-4 text-sm flex-wrap">
             {manhwa.view_count != null && (
-              <span className="flex items-center gap-1 text-muted-foreground"><Eye className="h-4 w-4" />{manhwa.view_count} views</span>
+              <span className="flex items-center gap-1 text-muted-foreground"><Eye className="h-4 w-4" />{manhwa.view_count} ko'rish</span>
             )}
             <Badge variant="outline">{manhwa.status}</Badge>
+            <BookmarkButton manhwaId={manhwa.id} />
           </div>
+
           {user && (
             <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-500">
               <Coins className="h-4 w-4" /> {(profile as any)?.coins ?? 0} tanga
             </div>
           )}
+
           {manhwa.genres && manhwa.genres.length > 0 && (
             <div className="flex gap-2 flex-wrap">
-              {manhwa.genres.map((g) => (
-                <Badge key={g} variant="secondary">{g}</Badge>
-              ))}
+              {manhwa.genres.map((g) => <Badge key={g} variant="secondary">{g}</Badge>)}
             </div>
           )}
           {manhwa.description && <p className="text-muted-foreground leading-relaxed">{manhwa.description}</p>}
         </div>
-      </div>
+      </motion.div>
 
       {/* Chapters */}
       <section className="mb-10">
         <h2 className="font-heading text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-primary" /> Chapters
+          <BookOpen className="h-5 w-5 text-primary" /> Boblar ({chapters?.length ?? 0})
         </h2>
         {chapters && chapters.length > 0 ? (
           <div className="space-y-2">
@@ -198,13 +195,14 @@ export default function ManhwaDetail() {
               const isPaid = ch.is_paid;
               const isPurchased = purchasedChapters?.includes(ch.id);
               return (
-                <button
+                <motion.button
                   key={ch.id}
+                  whileHover={{ x: 4 }}
                   onClick={() => handleChapterClick(ch)}
                   className="w-full flex items-center justify-between p-3 rounded-lg border border-border transition-colors hover:bg-secondary text-left"
                 >
                   <span className="flex items-center gap-2 text-sm">
-                    <span className="text-foreground font-medium">Chapter {ch.chapter_number}</span>
+                    <span className="text-foreground font-medium">Bob {ch.chapter_number}</span>
                     {ch.title && <span className="text-muted-foreground">- {ch.title}</span>}
                   </span>
                   {isPaid && !isPurchased && !isAdmin && (
@@ -215,33 +213,38 @@ export default function ManhwaDetail() {
                   {isPaid && isPurchased && (
                     <span className="text-xs text-green-500 font-medium">Sotib olingan ✓</span>
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">No chapters yet.</p>
+          <p className="text-muted-foreground text-sm">Hali boblar yo'q.</p>
         )}
       </section>
 
       {/* Comments */}
       <section>
-        <h2 className="font-heading text-xl font-bold text-foreground mb-4">Comments</h2>
+        <h2 className="font-heading text-xl font-bold text-foreground mb-4">Izohlar ({comments?.length ?? 0})</h2>
         {user && (
           <div className="mb-6 space-y-2">
-            <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a comment..." className="bg-secondary border-border resize-none" rows={3} />
+            <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Izoh yozing..." className="bg-secondary border-border resize-none" rows={3} />
             <Button size="sm" onClick={() => addComment.mutate()} disabled={!comment.trim()} className="gradient-primary text-primary-foreground">
-              Post Comment
+              Izoh qoldirish
             </Button>
           </div>
         )}
         <div className="space-y-4">
           {comments && comments.length > 0 ? comments.map((c: any) => (
-            <div key={c.id} className="p-4 rounded-lg bg-card border border-border">
+            <motion.div
+              key={c.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="p-4 rounded-lg bg-card border border-border"
+            >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-foreground">{c.profiles?.username || 'Anonymous'}</span>
+                <span className="text-sm font-medium text-foreground">{c.profiles?.username || 'Anonim'}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</span>
+                  <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString('uz-UZ')}</span>
                   {(user?.id === c.user_id || isAdmin) && (
                     <button onClick={() => deleteComment.mutate(c.id)} className="text-destructive hover:text-destructive/80">
                       <Trash2 className="h-3 w-3" />
@@ -250,8 +253,8 @@ export default function ManhwaDetail() {
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">{c.content}</p>
-            </div>
-          )) : <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>}
+            </motion.div>
+          )) : <p className="text-sm text-muted-foreground">Hali izohlar yo'q. Birinchi bo'ling!</p>}
         </div>
       </section>
 
@@ -271,7 +274,12 @@ export default function ManhwaDetail() {
                   Hozirgi balansingiz: <strong className="text-amber-500">{(profile as any)?.coins ?? 0} tanga</strong>
                 </p>
                 {((profile as any)?.coins ?? 0) < (purchaseDialog.chapter?.coin_cost ?? 3) && (
-                  <p className="text-destructive font-medium">⚠️ Tangalaringiz yetarli emas! Tanga sotib oling.</p>
+                  <div className="space-y-1">
+                    <p className="text-destructive font-medium">⚠️ Tangalaringiz yetarli emas!</p>
+                    <a href="https://t.me/axibro_admin" target="_blank" rel="noopener noreferrer" className="text-sm text-amber-500 underline">
+                      Tanga sotib olish →
+                    </a>
+                  </div>
                 )}
               </div>
             </AlertDialogDescription>
