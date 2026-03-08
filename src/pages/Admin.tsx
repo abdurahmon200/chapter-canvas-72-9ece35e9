@@ -1,12 +1,13 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Shield, LayoutDashboard, BookOpen, Users, MessageSquare } from 'lucide-react';
+import { Shield, LayoutDashboard, BookOpen, Users, MessageSquare, Settings } from 'lucide-react';
 import AdminManhwaManager from '@/components/admin/ManhwaManager';
 import AdminUserManager from '@/components/admin/UserManager';
 import AdminCommentManager from '@/components/admin/CommentManager';
 import StatsOverview from '@/components/admin/StatsOverview';
 import ActivityFeed from '@/components/admin/ActivityFeed';
+import SettingsManager from '@/components/admin/SettingsManager';
 
 export default function Admin() {
   const { user, loading, isAdmin, isModerator } = useAuth();
