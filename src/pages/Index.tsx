@@ -140,6 +140,7 @@ function FeaturedSlider({ manhwas }: { manhwas: any[] }) {
 }
 
 export default function Index() {
+  const { user } = useAuth();
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
