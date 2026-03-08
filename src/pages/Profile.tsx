@@ -113,7 +113,11 @@ export default function Profile() {
               <div key={t.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
                 <div>
                   <p className="text-sm text-foreground">
-                    {t.type === 'admin_topup' ? 'Admin tomonidan qo\'shildi' : t.type === 'chapter_purchase' ? 'Bob sotib olindi' : t.type}
+                    {t.type === 'admin_topup' ? 'Admin tomonidan qo\'shildi' : t.type === 'chapter_purchase' ? (
+                      t._chapterInfo
+                        ? `${t._chapterInfo.manhwa_title} — ${t._chapterInfo.chapter_number}-bob`
+                        : 'Bob sotib olindi'
+                    ) : t.type}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(t.created_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
