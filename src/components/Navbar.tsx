@@ -98,8 +98,8 @@ export default function Navbar() {
                 Tanga sotib olish
               </button>
               {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
-              <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
-              <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
+               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profil</Link>
+               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Chiqish</button>
             </>
           ) : (
             <>
