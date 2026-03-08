@@ -120,8 +120,18 @@ export default function Reader() {
         </div>
       </div>
 
-      {/* Pages */}
-      <div className="max-w-3xl mx-auto">
+      {/* Pages - protected content */}
+      <div
+        id="reader-content"
+        className="max-w-3xl mx-auto"
+        style={{
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+          WebkitTouchCallout: 'none',
+          pointerEvents: 'auto',
+        }}
+        onCopy={(e) => e.preventDefault()}
+      >
         {isPdf ? (
           <PdfViewer url={pages[0].image_url} />
         ) : pages && pages.length > 0 ? (
@@ -130,9 +140,10 @@ export default function Reader() {
               key={page.id}
               src={page.image_url}
               alt={`Sahifa ${page.page_number}`}
-              className="w-full block"
+              className="w-full block pointer-events-none"
               loading="lazy"
-              style={{ imageRendering: 'auto' }}
+              draggable={false}
+              style={{ imageRendering: 'auto', WebkitTouchCallout: 'none' }}
             />
           ))
         ) : (
