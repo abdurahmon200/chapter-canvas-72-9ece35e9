@@ -46,6 +46,11 @@ export default function Admin() {
           <TabsTrigger value="comments" className="gap-1.5 text-xs sm:text-sm">
             <MessageSquare className="h-3.5 w-3.5" /> Izohlar
           </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="settings" className="gap-1.5 text-xs sm:text-sm">
+              <Settings className="h-3.5 w-3.5" /> Sozlamalar
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="dashboard">
