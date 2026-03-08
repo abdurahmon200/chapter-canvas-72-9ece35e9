@@ -171,11 +171,27 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
                 <span className="ml-2 text-muted-foreground">({ch.chapter_pages?.[0]?.count || 0} sahifa)</span>
                 {ch.is_paid && (
                   <span className="ml-1 inline-flex items-center gap-0.5 text-amber-500 text-[10px] font-semibold">
-                    <Coins className="h-3 w-3" /> 3 tanga
+                    <Coins className="h-3 w-3" /> {ch.coin_cost ?? 3} tanga
                   </span>
                 )}
               </span>
               <div className="flex gap-1 items-center">
+                {ch.is_paid && (
+                  <Input
+                    type="number"
+                    min={1}
+                    value={ch.coin_cost ?? 3}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value);
+                      if (val > 0) {
+                        supabase.from('chapters').update({ coin_cost: val } as any).eq('id', ch.id).then(() => {
+                          queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+                        });
+                      }
+                    }}
+                    className="bg-secondary border-border h-6 text-[10px] w-14 text-center"
+                  />
+                )}
                 <div className="flex items-center gap-1 mr-2">
                   <Label className="text-[10px] text-muted-foreground">Pullik</Label>
                   <Switch

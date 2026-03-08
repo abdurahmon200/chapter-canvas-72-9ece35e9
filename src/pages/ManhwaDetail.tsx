@@ -194,7 +194,7 @@ export default function ManhwaDetail() {
                   </span>
                   {isPaid && !isPurchased && !isAdmin && (
                     <span className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
-                      <Lock className="h-3 w-3" /> 3 <Coins className="h-3 w-3" />
+                      <Lock className="h-3 w-3" /> {ch.coin_cost ?? 3} <Coins className="h-3 w-3" />
                     </span>
                   )}
                   {isPaid && isPurchased && (
