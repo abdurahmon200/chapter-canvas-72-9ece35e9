@@ -218,6 +218,8 @@ export default function Profile() {
           )}
         </TabsContent>
       </Tabs>
+
+      <CoinPurchaseDialog open={coinShopOpen} onOpenChange={setCoinShopOpen} />
     </div>
   );
 }
