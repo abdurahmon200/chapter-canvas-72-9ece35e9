@@ -38,7 +38,33 @@ export default function Profile() {
         .eq('user_id', user!.id)
         .order('created_at', { ascending: false })
         .limit(20);
-      return data || [];
+      if (!data) return [];
+
+      // For chapter_purchase transactions, fetch chapter & manhwa info
+      const chapterIds = data
+        .filter(t => t.type === 'chapter_purchase' && t.description)
+        .map(t => t.description!);
+
+      let chapterMap: Record<string, { chapter_number: number; manhwa_title: string }> = {};
+      if (chapterIds.length > 0) {
+        const { data: chapters } = await supabase
+          .from('chapters')
+          .select('id, chapter_number, manhwas(title)')
+          .in('id', chapterIds);
+        if (chapters) {
+          for (const ch of chapters) {
+            chapterMap[ch.id] = {
+              chapter_number: ch.chapter_number,
+              manhwa_title: (ch as any).manhwas?.title || 'Noma\'lum',
+            };
+          }
+        }
+      }
+
+      return data.map(t => ({
+        ...t,
+        _chapterInfo: t.type === 'chapter_purchase' && t.description ? chapterMap[t.description] : null,
+      }));
     },
     enabled: !!user,
   });
