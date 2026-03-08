@@ -120,24 +120,28 @@ export default function ManhwaDetail() {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Already purchased
     if (purchasedChapters?.includes(ch.id)) {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Admin/moderator bypass
     if (isAdmin) {
       navigate(`/read/${manhwa!.id}/${ch.id}`);
       return;
     }
-    // Not logged in
     if (!user) {
       toast.error('Tangalik bobni o\'qish uchun tizimga kiring!');
       navigate('/login');
       return;
     }
-    // Purchase
-    purchaseChapter.mutate(ch.id);
+    // Show confirmation dialog
+    setPurchaseDialog({ open: true, chapter: ch });
+  };
+
+  const confirmPurchase = () => {
+    if (purchaseDialog.chapter) {
+      purchaseChapter.mutate(purchaseDialog.chapter.id);
+    }
+    setPurchaseDialog({ open: false, chapter: null });
   };
 
   if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div>;
