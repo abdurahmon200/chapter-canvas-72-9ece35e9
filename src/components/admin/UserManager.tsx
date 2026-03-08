@@ -189,7 +189,7 @@ export default function AdminUserManager() {
             </div>
           );
         })}
-        {(!profiles || profiles.length === 0) && <p className="text-sm text-muted-foreground">Hali foydalanuvchilar yo'q.</p>}
+        {(!filteredProfiles || filteredProfiles.length === 0) && <p className="text-sm text-muted-foreground">{searchId ? 'Foydalanuvchi topilmadi.' : 'Hali foydalanuvchilar yo\'q.'}</p>}
       </div>
     </div>
   );
