@@ -85,7 +85,7 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden border-t border-border bg-card px-4 py-4 flex flex-col gap-3">
-          <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Browse</Link>
+          <Link to="/browse" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Ko'rish</Link>
           {user ? (
             <>
               <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
