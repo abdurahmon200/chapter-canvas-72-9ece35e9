@@ -39,12 +39,11 @@ export default function Reader() {
     enabled: !!manhwaId,
   });
 
-  // Content protection: disable right-click, drag, keyboard shortcuts
+  // Content protection: disable right-click, drag, keyboard shortcuts, mobile long-press
   useEffect(() => {
-    const preventContext = (e: MouseEvent) => e.preventDefault();
+    const preventContext = (e: Event) => e.preventDefault();
     const preventDrag = (e: DragEvent) => e.preventDefault();
     const preventKeys = (e: KeyboardEvent) => {
-      // Block PrintScreen, Ctrl+S, Ctrl+P, Ctrl+Shift+I, F12
       if (
         e.key === 'PrintScreen' ||
         (e.ctrlKey && (e.key === 's' || e.key === 'S' || e.key === 'p' || e.key === 'P')) ||
@@ -56,6 +55,21 @@ export default function Reader() {
       }
     };
 
+    // Prevent long-press context menu on mobile Chrome
+    let longPressTimer: ReturnType<typeof setTimeout>;
+    const preventTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 1) e.preventDefault(); // block pinch-to-save
+      longPressTimer = setTimeout(() => {
+        e.preventDefault();
+      }, 500);
+    };
+    const preventTouchEnd = () => {
+      clearTimeout(longPressTimer);
+    };
+    const preventTouchMove = () => {
+      clearTimeout(longPressTimer);
+    };
+
     // Hide content when tab loses focus (screen recording deterrent)
     const handleVisibility = () => {
       const contentEl = document.getElementById('reader-content');
@@ -64,16 +78,63 @@ export default function Reader() {
       }
     };
 
+    // Prevent copy/cut/paste
+    const preventCopy = (e: Event) => e.preventDefault();
+
+    // Add CSS to prevent image saving on mobile
+    const style = document.createElement('style');
+    style.id = 'reader-protection-style';
+    style.textContent = `
+      #reader-content img {
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        -khtml-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+        pointer-events: none !important;
+      }
+      #reader-content {
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+      /* Overlay to block direct image interaction on mobile */
+      #reader-content::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        background: transparent;
+      }
+    `;
+    document.head.appendChild(style);
+
     document.addEventListener('contextmenu', preventContext);
     document.addEventListener('dragstart', preventDrag);
     document.addEventListener('keydown', preventKeys);
     document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('copy', preventCopy);
+    document.addEventListener('cut', preventCopy);
+    document.addEventListener('touchstart', preventTouchStart, { passive: false });
+    document.addEventListener('touchend', preventTouchEnd);
+    document.addEventListener('touchmove', preventTouchMove);
 
     return () => {
       document.removeEventListener('contextmenu', preventContext);
       document.removeEventListener('dragstart', preventDrag);
       document.removeEventListener('keydown', preventKeys);
       document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('copy', preventCopy);
+      document.removeEventListener('cut', preventCopy);
+      document.removeEventListener('touchstart', preventTouchStart);
+      document.removeEventListener('touchend', preventTouchEnd);
+      document.removeEventListener('touchmove', preventTouchMove);
+      clearTimeout(longPressTimer);
+      document.getElementById('reader-protection-style')?.remove();
     };
   }, []);
 
@@ -123,7 +184,7 @@ export default function Reader() {
       {/* Pages - protected content */}
       <div
         id="reader-content"
-        className="max-w-3xl mx-auto"
+        className="max-w-3xl mx-auto relative"
         style={{
           userSelect: 'none',
           WebkitUserSelect: 'none',
@@ -131,6 +192,7 @@ export default function Reader() {
           pointerEvents: 'auto',
         }}
         onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
       >
         {isPdf ? (
           <PdfViewer url={pages[0].image_url} />
