@@ -221,9 +221,11 @@ export default function Index() {
                   <Button asChild size="lg" className="gradient-primary text-primary-foreground font-semibold shadow-lg shadow-primary/20">
                     <Link to="/browse">O'qishni boshlash <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="border-border">
-                    <Link to="/register">Ro'yxatdan o'tish</Link>
-                  </Button>
+                  {!user && (
+                    <Button asChild variant="outline" size="lg" className="border-border">
+                      <Link to="/register">Ro'yxatdan o'tish</Link>
+                    </Button>
+                  )}
                 </div>
               </motion.div>
             </motion.div>
