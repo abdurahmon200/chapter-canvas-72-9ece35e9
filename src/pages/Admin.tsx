@@ -1,10 +1,12 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Shield } from 'lucide-react';
+import { Shield, LayoutDashboard, BookOpen, Users, MessageSquare } from 'lucide-react';
 import AdminManhwaManager from '@/components/admin/ManhwaManager';
 import AdminUserManager from '@/components/admin/UserManager';
 import AdminCommentManager from '@/components/admin/CommentManager';
+import StatsOverview from '@/components/admin/StatsOverview';
+import ActivityFeed from '@/components/admin/ActivityFeed';
 
 export default function Admin() {
   const { user, loading, isAdmin, isModerator } = useAuth();
@@ -13,22 +15,58 @@ export default function Admin() {
   if (!user || (!isAdmin && !isModerator)) return <Navigate to="/" />;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center gap-2 mb-6">
-        <Shield className="h-6 w-6 text-primary" />
-        <h1 className="font-heading text-2xl font-bold text-foreground">Admin Dashboard</h1>
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-8">
+        <div className="p-2 rounded-lg bg-primary/10">
+          <Shield className="h-6 w-6 text-primary" />
+        </div>
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-foreground">Admin Panel</h1>
+          <p className="text-sm text-muted-foreground">
+            {isAdmin ? 'To\'liq boshqaruv huquqi' : 'Moderator huquqlari'}
+          </p>
+        </div>
       </div>
 
-      <Tabs defaultValue="manhwas">
-        <TabsList className="bg-secondary mb-6">
-          <TabsTrigger value="manhwas">Manhwa</TabsTrigger>
-          {isAdmin && <TabsTrigger value="users">Foydalanuvchilar</TabsTrigger>}
-          <TabsTrigger value="comments">Izohlar</TabsTrigger>
+      <Tabs defaultValue="dashboard">
+        <TabsList className="bg-secondary mb-6 flex-wrap h-auto gap-1 p-1">
+          <TabsTrigger value="dashboard" className="gap-1.5 text-xs sm:text-sm">
+            <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
+          </TabsTrigger>
+          <TabsTrigger value="manhwas" className="gap-1.5 text-xs sm:text-sm">
+            <BookOpen className="h-3.5 w-3.5" /> Manhwa
+          </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="users" className="gap-1.5 text-xs sm:text-sm">
+              <Users className="h-3.5 w-3.5" /> Foydalanuvchilar
+            </TabsTrigger>
+          )}
+          <TabsTrigger value="comments" className="gap-1.5 text-xs sm:text-sm">
+            <MessageSquare className="h-3.5 w-3.5" /> Izohlar
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="manhwas"><AdminManhwaManager /></TabsContent>
-        {isAdmin && <TabsContent value="users"><AdminUserManager /></TabsContent>}
-        <TabsContent value="comments"><AdminCommentManager /></TabsContent>
+        <TabsContent value="dashboard">
+          <div className="space-y-8">
+            <StatsOverview />
+            <ActivityFeed />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="manhwas">
+          <AdminManhwaManager />
+        </TabsContent>
+
+        {isAdmin && (
+          <TabsContent value="users">
+            <AdminUserManager />
+          </TabsContent>
+        )}
+
+        <TabsContent value="comments">
+          <AdminCommentManager />
+        </TabsContent>
       </Tabs>
     </div>
   );
