@@ -38,7 +38,33 @@ export default function Profile() {
         .eq('user_id', user!.id)
         .order('created_at', { ascending: false })
         .limit(20);
-      return data || [];
+      if (!data) return [];
+
+      // For chapter_purchase transactions, fetch chapter & manhwa info
+      const chapterIds = data
+        .filter(t => t.type === 'chapter_purchase' && t.description)
+        .map(t => t.description!);
+
+      let chapterMap: Record<string, { chapter_number: number; manhwa_title: string }> = {};
+      if (chapterIds.length > 0) {
+        const { data: chapters } = await supabase
+          .from('chapters')
+          .select('id, chapter_number, manhwas(title)')
+          .in('id', chapterIds);
+        if (chapters) {
+          for (const ch of chapters) {
+            chapterMap[ch.id] = {
+              chapter_number: ch.chapter_number,
+              manhwa_title: (ch as any).manhwas?.title || 'Noma\'lum',
+            };
+          }
+        }
+      }
+
+      return data.map(t => ({
+        ...t,
+        _chapterInfo: t.type === 'chapter_purchase' && t.description ? chapterMap[t.description] : null,
+      }));
     },
     enabled: !!user,
   });
@@ -87,7 +113,11 @@ export default function Profile() {
               <div key={t.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
                 <div>
                   <p className="text-sm text-foreground">
-                    {t.type === 'admin_topup' ? 'Admin tomonidan qo\'shildi' : t.type === 'chapter_purchase' ? 'Bob sotib olindi' : t.type}
+                    {t.type === 'admin_topup' ? 'Admin tomonidan qo\'shildi' : t.type === 'chapter_purchase' ? (
+                      t._chapterInfo
+                        ? `${t._chapterInfo.manhwa_title} — ${t._chapterInfo.chapter_number}-bob`
+                        : 'Bob sotib olindi'
+                    ) : t.type}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(t.created_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
