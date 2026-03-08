@@ -95,9 +95,11 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       const sorted = Array.from(pageFiles).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       for (let i = 0; i < sorted.length; i++) {
         const file = sorted[i];
-        const ext = file.name.split('.').pop();
+        const ext = file.name.split('.').pop()?.toLowerCase();
+        const mimeMap: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' };
+        const contentType = mimeMap[ext || ''] || file.type || 'image/jpeg';
         const path = `${manhwaId}/${chapterId}/${i + 1}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from('pages').upload(path, file);
+        const { error: uploadError } = await supabase.storage.from('pages').upload(path, file, { contentType, upsert: true });
         if (uploadError) throw uploadError;
         const { data: urlData } = supabase.storage.from('pages').getPublicUrl(path);
         const { error: insertError } = await supabase.from('chapter_pages').insert({

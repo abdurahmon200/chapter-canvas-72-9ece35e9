@@ -28,16 +28,20 @@ export default function PdfViewer({ url }: PdfViewerProps) {
           if (cancelled) return;
           const page = await pdf.getPage(i);
           // Use scale 2 for high quality rendering
-          const scale = 2;
+          // Use scale 3 for crisp high-quality rendering (no quality loss)
+          const scale = 3;
           const viewport = page.getViewport({ scale });
 
           const canvas = document.createElement('canvas');
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           const ctx = canvas.getContext('2d')!;
+          // Enable high-quality image rendering
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
 
           await page.render({ canvasContext: ctx, viewport }).promise;
-          images.push(canvas.toDataURL('image/png'));
+          images.push(canvas.toDataURL('image/png', 1.0));
         }
 
         if (!cancelled) {
