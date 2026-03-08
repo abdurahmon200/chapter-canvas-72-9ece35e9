@@ -64,7 +64,7 @@ export default function Navbar() {
               )}
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
                 <User className="h-4 w-4 mr-1" />
-                {profile?.username || 'Profile'}
+                 {profile?.username || 'Profil'}
               </Button>
               <Button variant="ghost" size="icon" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
