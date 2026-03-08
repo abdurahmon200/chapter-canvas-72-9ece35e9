@@ -147,6 +147,8 @@ export default function Index() {
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const orbScale = useTransform(scrollYProgress, [0, 1], [1, 1.5]);
+  const orbY2 = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const orbY3 = useTransform(scrollYProgress, [0, 1], [0, 200]);
 
   const { data: popular } = useQuery({
     queryKey: ['manhwas-popular'],
