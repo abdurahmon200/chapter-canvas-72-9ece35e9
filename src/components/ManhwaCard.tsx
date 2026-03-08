@@ -44,7 +44,7 @@ export default function ManhwaCard({ manhwa }: ManhwaCardProps) {
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             {manhwa.rating != null && manhwa.rating > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="h-3 w-3 text-vip fill-vip" />
+                <Star className="h-3 w-3 text-accent fill-accent" />
                 {Number(manhwa.rating).toFixed(1)}
               </span>
             )}
