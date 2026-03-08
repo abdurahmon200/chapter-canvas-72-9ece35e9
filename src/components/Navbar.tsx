@@ -109,6 +109,8 @@ export default function Navbar() {
           )}
         </div>
       )}
+
+      <CoinPurchaseDialog open={coinShopOpen} onOpenChange={setCoinShopOpen} />
     </nav>
   );
 }
