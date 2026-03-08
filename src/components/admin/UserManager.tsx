@@ -140,7 +140,40 @@ export default function AdminUserManager() {
                   </Button>
                 )}
 
-                {/* Moderator toggle (don't show for admins) */}
+                {/* Admin toggle (only super admins can toggle) */}
+                {!isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs border-primary text-primary"
+                    onClick={() => {
+                      // Add admin role
+                      supabase.from('user_roles').insert({ user_id: p.user_id, role: 'admin' as any }).then(({ error }) => {
+                        if (error) toast.error(error.message);
+                        else { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Admin roli berildi'); }
+                      });
+                    }}
+                  >
+                    <Shield className="h-3 w-3 mr-1" /> Admin qilish
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="h-8 text-xs"
+                    onClick={() => {
+                      supabase.from('user_roles').delete().eq('user_id', p.user_id).eq('role', 'admin' as any).then(({ error }) => {
+                        if (error) toast.error(error.message);
+                        else { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Admin roli olib tashlandi'); }
+                      });
+                    }}
+                  >
+                    <Shield className="h-3 w-3 mr-1" /> Adminlikni olib tashlash
+                  </Button>
+                )}
+
+                {/* Moderator toggle */}
                 {!isAdmin && (
                   <Button
                     size="sm"
