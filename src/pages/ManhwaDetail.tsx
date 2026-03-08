@@ -8,6 +8,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Star, Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function ManhwaDetail() {
   const { id } = useParams<{ id: string }>();
