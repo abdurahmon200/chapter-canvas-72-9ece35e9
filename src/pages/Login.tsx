@@ -40,8 +40,8 @@ export default function Login() {
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center">
           <BookOpen className="h-10 w-10 text-primary mx-auto mb-3" />
-          <h1 className="font-heading text-2xl font-bold text-foreground">Welcome Back</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in to continue reading</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">Xush kelibsiz</h1>
+          <p className="text-sm text-muted-foreground mt-1">Hisobingizga kiring</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -53,11 +53,11 @@ export default function Login() {
             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="bg-secondary border-border" />
           </div>
           <Button type="submit" className="w-full gradient-primary text-primary-foreground font-semibold" disabled={loading}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Sign In'}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Kirish'}
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          Don't have an account? <Link to="/register" className="text-primary hover:underline">Sign up</Link>
+          Hisobingiz yo'qmi? <Link to="/register" className="text-primary hover:underline">Ro'yxatdan o'tish</Link>
         </p>
       </div>
     </div>

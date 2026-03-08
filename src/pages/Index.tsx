@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import ManhwaCard from '@/components/ManhwaCard';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, TrendingUp, Clock, BookOpen, Star, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -140,6 +141,7 @@ function FeaturedSlider({ manhwas }: { manhwas: any[] }) {
 }
 
 export default function Index() {
+  const { user } = useAuth();
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
@@ -219,9 +221,11 @@ export default function Index() {
                   <Button asChild size="lg" className="gradient-primary text-primary-foreground font-semibold shadow-lg shadow-primary/20">
                     <Link to="/browse">O'qishni boshlash <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="border-border">
-                    <Link to="/register">Ro'yxatdan o'tish</Link>
-                  </Button>
+                  {!user && (
+                    <Button asChild variant="outline" size="lg" className="border-border">
+                      <Link to="/register">Ro'yxatdan o'tish</Link>
+                    </Button>
+                  )}
                 </div>
               </motion.div>
             </motion.div>

@@ -5,11 +5,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { BookOpen, Search, User, Shield, LogOut, Menu, X, Coins } from 'lucide-react';
 import { useState } from 'react';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 
 export default function Navbar() {
   const { user, isAdmin, isModerator, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
 
   const { data: userProfile } = useQuery({
     queryKey: ['navbar-coins', user?.id],
@@ -49,14 +51,12 @@ export default function Navbar() {
                 <Coins className="h-4 w-4" />
                 {(userProfile as any)?.coins ?? 0}
               </div>
-              <a
-                href="https://t.me/axibro_admin"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => setCoinShopOpen(true)}
                 className="text-xs font-medium px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-colors"
               >
                 Tanga sotib olish
-              </a>
+              </button>
               {(isAdmin || isModerator) && (
                 <Button variant="ghost" size="sm" onClick={() => navigate('/admin')} className="text-primary">
                   <Shield className="h-4 w-4 mr-1" /> {isAdmin ? 'Admin' : 'Panel'}
@@ -91,15 +91,12 @@ export default function Navbar() {
               <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
                 <Coins className="h-4 w-4" /> {(userProfile as any)?.coins ?? 0} tanga
               </div>
-              <a
-                href="https://t.me/axibro_admin"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-amber-500 font-medium"
-                onClick={() => setMenuOpen(false)}
+              <button
+                onClick={() => { setCoinShopOpen(true); setMenuOpen(false); }}
+                className="text-sm text-amber-500 font-medium text-left"
               >
                 Tanga sotib olish
-              </a>
+              </button>
               {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
@@ -112,6 +109,8 @@ export default function Navbar() {
           )}
         </div>
       )}
+
+      <CoinPurchaseDialog open={coinShopOpen} onOpenChange={setCoinShopOpen} />
     </nav>
   );
 }
