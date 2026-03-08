@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BookOpen, MessageSquare, User, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -11,6 +12,8 @@ interface ActivityItem {
 }
 
 export default function ActivityFeed() {
+  const queryClient = useQueryClient();
+
   const { data: activities } = useQuery({
     queryKey: ['admin-activity'],
     queryFn: async () => {
@@ -36,8 +39,23 @@ export default function ActivityFeed() {
 
       return items.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 15);
     },
-    refetchInterval: 15000,
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-activity-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'manhwas' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-activity'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-activity'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-activity'] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [queryClient]);
 
   const iconMap = {
     manhwa: <BookOpen className="h-3.5 w-3.5 text-primary" />,

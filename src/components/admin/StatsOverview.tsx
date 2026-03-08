@@ -1,8 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BookOpen, Users, MessageSquare, Layers, Eye, ShieldCheck } from 'lucide-react';
 
 export default function StatsOverview() {
+  const queryClient = useQueryClient();
+
   const { data: stats } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
@@ -28,8 +31,29 @@ export default function StatsOverview() {
         admins,
       };
     },
-    refetchInterval: 30000,
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-stats-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'manhwas' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chapters' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [queryClient]);
 
   const cards = [
     { label: 'Manhwalar', value: stats?.manhwas ?? 0, icon: BookOpen, color: 'text-primary' },
