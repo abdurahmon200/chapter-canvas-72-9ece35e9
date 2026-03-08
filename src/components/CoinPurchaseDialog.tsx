@@ -4,11 +4,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Coins, X, ExternalLink } from 'lucide-react';
 
-const COIN_PACKAGES = [
-  { coins: 100, price: '10 000 so\'m' },
-  { coins: 500, price: '50 000 so\'m' },
-  { coins: 1000, price: '100 000 so\'m' },
-];
+interface CoinPackage {
+  coins: number;
+  price: string;
+}
 
 interface CoinPurchaseDialogProps {
   open: boolean;
@@ -29,10 +28,32 @@ export default function CoinPurchaseDialog({ open, onOpenChange }: CoinPurchaseD
     staleTime: 1000 * 60 * 5,
   });
 
-  // Extract handle from URL for display
+  const { data: packages } = useQuery({
+    queryKey: ['site-setting', 'coin_packages'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'coin_packages')
+        .single();
+      try {
+        return JSON.parse(data?.value || '[]') as CoinPackage[];
+      } catch {
+        return [] as CoinPackage[];
+      }
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
   const telegramHandle = telegramUrl
     ? '@' + telegramUrl.replace(/^https?:\/\/t\.me\//, '')
     : '@admin';
+
+  const coinPackages = packages && packages.length > 0 ? packages : [
+    { coins: 100, price: "10 000 so'm" },
+    { coins: 500, price: "50 000 so'm" },
+    { coins: 1000, price: "100 000 so'm" },
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -59,11 +80,11 @@ export default function CoinPurchaseDialog({ open, onOpenChange }: CoinPurchaseD
           </p>
 
           <div className="rounded-lg border border-border overflow-hidden">
-            {COIN_PACKAGES.map((pkg, i) => (
+            {coinPackages.map((pkg, i) => (
               <div
-                key={pkg.coins}
+                key={i}
                 className={`flex items-center justify-between px-4 py-3 ${
-                  i < COIN_PACKAGES.length - 1 ? 'border-b border-border' : ''
+                  i < coinPackages.length - 1 ? 'border-b border-border' : ''
                 }`}
               >
                 <span className="flex items-center gap-2 text-sm text-foreground font-medium">
