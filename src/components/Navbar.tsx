@@ -103,8 +103,8 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Log In</Link>
-              <Link to="/register" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Sign Up</Link>
+               <Link to="/login" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Kirish</Link>
+               <Link to="/register" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Ro'yxatdan o'tish</Link>
             </>
           )}
         </div>
