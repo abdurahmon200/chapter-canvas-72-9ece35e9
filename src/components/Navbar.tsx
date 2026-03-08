@@ -72,8 +72,8 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>Log In</Button>
-              <Button size="sm" onClick={() => navigate('/register')} className="gradient-primary text-primary-foreground font-semibold">Sign Up</Button>
+               <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>Kirish</Button>
+               <Button size="sm" onClick={() => navigate('/register')} className="gradient-primary text-primary-foreground font-semibold">Ro'yxatdan o'tish</Button>
             </>
           )}
         </div>
