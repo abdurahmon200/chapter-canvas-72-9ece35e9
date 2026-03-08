@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
+import PdfViewer from '@/components/PdfViewer';
 
 export default function Reader() {
   const { manhwaId, chapterId } = useParams<{ manhwaId: string; chapterId: string }>();
@@ -84,11 +85,7 @@ export default function Reader() {
       {/* Pages */}
       <div className="max-w-3xl mx-auto">
         {isPdf ? (
-          <iframe
-            src={pages[0].image_url}
-            className="w-full min-h-screen border-0"
-            title={`Chapter ${chapter?.chapter_number}`}
-          />
+          <PdfViewer url={pages[0].image_url} />
         ) : pages && pages.length > 0 ? (
           pages.map((page) => (
             <img
