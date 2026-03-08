@@ -77,28 +77,32 @@ export default function Profile() {
       </div>
 
       {/* Coin transactions */}
-      {transactions && transactions.length > 0 && (
-        <section className="mb-8">
-          <h2 className="font-heading text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-            <Coins className="h-5 w-5 text-amber-500" /> Tanga tarixi
-          </h2>
+      <section className="mb-8">
+        <h2 className="font-heading text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+          <Coins className="h-5 w-5 text-amber-500" /> Tanga tarixi
+        </h2>
+        {transactions && transactions.length > 0 ? (
           <div className="space-y-2">
             {transactions.map((t: any) => (
               <div key={t.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
                 <div>
                   <p className="text-sm text-foreground">
-                    {t.type === 'admin_topup' ? 'Tanga qo\'shildi' : 'Bob sotib olindi'}
+                    {t.type === 'admin_topup' ? 'Admin tomonidan qo\'shildi' : t.type === 'chapter_purchase' ? 'Bob sotib olindi' : t.type}
                   </p>
-                  <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString()}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(t.created_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </p>
                 </div>
-                <span className={`text-sm font-bold ${t.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>
-                  {t.amount > 0 ? '+' : ''}{t.amount}
+                <span className={`text-sm font-bold ${t.amount > 0 ? 'text-green-500' : 'text-destructive'}`}>
+                  {t.amount > 0 ? '+' : ''}{t.amount} tanga
                 </span>
               </div>
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <p className="text-sm text-muted-foreground">Hali tranzaksiyalar yo'q.</p>
+        )}
+      </section>
 
       <section>
         <h2 className="font-heading text-lg font-bold text-foreground mb-4 flex items-center gap-2">
