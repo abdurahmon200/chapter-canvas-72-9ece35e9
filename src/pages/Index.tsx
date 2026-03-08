@@ -210,7 +210,7 @@ export default function Index() {
                   <div className="p-1.5 rounded-md gradient-primary">
                     <BookOpen className="h-4 w-4 text-primary-foreground" />
                   </div>
-                  <span className="text-sm font-semibold text-primary tracking-wide">MANHWAVERSE</span>
+                  <span className="text-sm font-semibold text-primary tracking-wide">Manhwatob</span>
                 </div>
                 <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-[1.1] mb-5">
                   Manhwa olamiga{' '}

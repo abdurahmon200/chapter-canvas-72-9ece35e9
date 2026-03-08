@@ -32,7 +32,7 @@ export default function Navbar() {
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2">
           <BookOpen className="h-6 w-6 text-primary" />
-          <span className="font-heading text-xl font-bold text-foreground">ManhwaVerse</span>
+          <span className="font-heading text-xl font-bold text-foreground">Manhwatob</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-6">
