@@ -45,6 +45,7 @@ export default function PdfViewer({ url }: PdfViewerProps) {
           setLoading(false);
         }
       } catch (err: any) {
+        console.error('PDF render error:', err);
         if (!cancelled) {
           setError(err.message || 'PDF yuklanmadi');
           setLoading(false);
