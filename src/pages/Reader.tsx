@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
+import PdfViewer from '@/components/PdfViewer';
 
 export default function Reader() {
   const { manhwaId, chapterId } = useParams<{ manhwaId: string; chapterId: string }>();
