@@ -10,6 +10,7 @@ import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 
 export default function Profile() {
   const { user, loading, profile } = useAuth();
+  const [coinShopOpen, setCoinShopOpen] = useState(false);
 
   const { data: userProfile } = useQuery({
     queryKey: ['profile-coins', user?.id],
