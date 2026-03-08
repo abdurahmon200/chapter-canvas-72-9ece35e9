@@ -3,13 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Shield, ShieldCheck } from 'lucide-react';
+import { Shield, ShieldCheck, Coins } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
 export default function AdminUserManager() {
   const queryClient = useQueryClient();
   const [searchId, setSearchId] = useState('');
+  const [coinAmounts, setCoinAmounts] = useState<Record<string, string>>({});
 
   const { data: profiles } = useQuery({
     queryKey: ['admin-profiles'],
@@ -57,6 +58,20 @@ export default function AdminUserManager() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const addCoins = useMutation({
+    mutationFn: async ({ userId, amount }: { userId: string; amount: number }) => {
+      const { data, error } = await supabase.rpc('add_coins', { p_user_id: userId, p_amount: amount });
+      if (error) throw error;
+      if (!data) throw new Error('Tanga qo\'shishda xatolik');
+    },
+    onSuccess: (_, { userId }) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-profiles'] });
+      setCoinAmounts(prev => ({ ...prev, [userId]: '' }));
+      toast.success('Tanga muvaffaqiyatli qo\'shildi!');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const getUserRoles = (userId: string) => {
     return userRoles?.filter(r => r.user_id === userId).map(r => r.role) || [];
   };
@@ -83,6 +98,7 @@ export default function AdminUserManager() {
           const roles = getUserRoles(p.user_id);
           const isAdmin = roles.includes('admin');
           const isMod = roles.includes('moderator');
+          const coinAmount = coinAmounts[p.user_id] || '';
           
           return (
             <div key={p.id} className="flex flex-col gap-2 p-3 rounded-lg border border-border bg-card">
@@ -98,6 +114,30 @@ export default function AdminUserManager() {
                   </p>
                   <p className="text-xs text-muted-foreground truncate">{p.user_id}</p>
                 </div>
+                <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
+                  <Coins className="h-4 w-4" />
+                  {(p as any).coins ?? 0}
+                </div>
+              </div>
+
+              {/* Coin top-up */}
+              <div className="flex items-center gap-2 ml-11">
+                <Input
+                  type="number"
+                  placeholder="Tanga soni"
+                  value={coinAmount}
+                  onChange={(e) => setCoinAmounts(prev => ({ ...prev, [p.user_id]: e.target.value }))}
+                  className="bg-secondary border-border h-8 text-xs w-24"
+                  min={1}
+                />
+                <Button
+                  size="sm"
+                  className="h-8 text-xs bg-amber-500 hover:bg-amber-600 text-white"
+                  disabled={!coinAmount || parseInt(coinAmount) <= 0}
+                  onClick={() => addCoins.mutate({ userId: p.user_id, amount: parseInt(coinAmount) })}
+                >
+                  <Coins className="h-3 w-3 mr-1" /> Tanga qo'shish
+                </Button>
               </div>
               
               <div className="flex items-center gap-2 flex-wrap ml-11">

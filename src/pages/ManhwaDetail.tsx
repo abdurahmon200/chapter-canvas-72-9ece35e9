@@ -1,11 +1,11 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Star, Eye, BookOpen, Trash2 } from 'lucide-react';
+import { Star, Eye, BookOpen, Trash2, Coins, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,6 +14,7 @@ export default function ManhwaDetail() {
   const { user, isAdmin } = useAuth();
   const [comment, setComment] = useState('');
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const { data: manhwa } = useQuery({
     queryKey: ['manhwa', id],
@@ -33,6 +34,29 @@ export default function ManhwaDetail() {
     enabled: !!id,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ['user-profile-coins', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from('profiles').select('coins').eq('user_id', user!.id).single();
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  // Check which paid chapters user already purchased
+  const { data: purchasedChapters } = useQuery({
+    queryKey: ['purchased-chapters', user?.id, id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('coin_transactions')
+        .select('description')
+        .eq('user_id', user!.id)
+        .eq('type', 'chapter_purchase');
+      return data?.map(t => t.description) || [];
+    },
+    enabled: !!user,
+  });
+
   const { data: comments } = useQuery({
     queryKey: ['comments', id],
     queryFn: async () => {
@@ -40,6 +64,22 @@ export default function ManhwaDetail() {
       return data || [];
     },
     enabled: !!id,
+  });
+
+  const purchaseChapter = useMutation({
+    mutationFn: async (chapterId: string) => {
+      if (!user) throw new Error('Tizimga kiring');
+      const { data, error } = await supabase.rpc('purchase_chapter', { p_user_id: user.id, p_chapter_id: chapterId });
+      if (error) throw error;
+      if (!data) throw new Error('Tangalar yetarli emas! Tanga sotib oling.');
+      return chapterId;
+    },
+    onSuccess: (chapterId) => {
+      queryClient.invalidateQueries({ queryKey: ['purchased-chapters'] });
+      queryClient.invalidateQueries({ queryKey: ['user-profile-coins'] });
+      navigate(`/read/${manhwa!.id}/${chapterId}`);
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const addComment = useMutation({
@@ -63,6 +103,31 @@ export default function ManhwaDetail() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comments', id] }),
   });
+
+  const handleChapterClick = (ch: any) => {
+    if (!ch.is_paid) {
+      navigate(`/read/${manhwa!.id}/${ch.id}`);
+      return;
+    }
+    // Already purchased
+    if (purchasedChapters?.includes(ch.id)) {
+      navigate(`/read/${manhwa!.id}/${ch.id}`);
+      return;
+    }
+    // Admin/moderator bypass
+    if (isAdmin) {
+      navigate(`/read/${manhwa!.id}/${ch.id}`);
+      return;
+    }
+    // Not logged in
+    if (!user) {
+      toast.error('Tangalik bobni o\'qish uchun tizimga kiring!');
+      navigate('/login');
+      return;
+    }
+    // Purchase
+    purchaseChapter.mutate(ch.id);
+  };
 
   if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div>;
 
@@ -91,6 +156,11 @@ export default function ManhwaDetail() {
             )}
             <Badge variant="outline">{manhwa.status}</Badge>
           </div>
+          {user && (
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-500">
+              <Coins className="h-4 w-4" /> {(profile as any)?.coins ?? 0} tanga
+            </div>
+          )}
           {manhwa.genres && manhwa.genres.length > 0 && (
             <div className="flex gap-2 flex-wrap">
               {manhwa.genres.map((g) => (
@@ -109,18 +179,30 @@ export default function ManhwaDetail() {
         </h2>
         {chapters && chapters.length > 0 ? (
           <div className="space-y-2">
-            {chapters.map((ch) => (
-              <Link
-                key={ch.id}
-                to={`/read/${manhwa.id}/${ch.id}`}
-                className="flex items-center justify-between p-3 rounded-lg border border-border transition-colors hover:bg-secondary"
-              >
-                <span className="flex items-center gap-2 text-sm">
-                  <span className="text-foreground font-medium">Chapter {ch.chapter_number}</span>
-                  {ch.title && <span className="text-muted-foreground">- {ch.title}</span>}
-                </span>
-              </Link>
-            ))}
+            {chapters.map((ch: any) => {
+              const isPaid = ch.is_paid;
+              const isPurchased = purchasedChapters?.includes(ch.id);
+              return (
+                <button
+                  key={ch.id}
+                  onClick={() => handleChapterClick(ch)}
+                  className="w-full flex items-center justify-between p-3 rounded-lg border border-border transition-colors hover:bg-secondary text-left"
+                >
+                  <span className="flex items-center gap-2 text-sm">
+                    <span className="text-foreground font-medium">Chapter {ch.chapter_number}</span>
+                    {ch.title && <span className="text-muted-foreground">- {ch.title}</span>}
+                  </span>
+                  {isPaid && !isPurchased && !isAdmin && (
+                    <span className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
+                      <Lock className="h-3 w-3" /> 3 <Coins className="h-3 w-3" />
+                    </span>
+                  )}
+                  {isPaid && isPurchased && (
+                    <span className="text-xs text-green-500 font-medium">Sotib olingan ✓</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">No chapters yet.</p>

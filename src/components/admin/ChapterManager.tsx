@@ -4,7 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Trash2, ImagePlus, FileText } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Plus, Trash2, ImagePlus, FileText, Coins } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ChapterManagerProps {
@@ -69,6 +70,18 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
       toast.success('Bob o\'chirildi');
     },
+  });
+
+  const togglePaid = useMutation({
+    mutationFn: async ({ id, isPaid }: { id: string; isPaid: boolean }) => {
+      const { error } = await supabase.from('chapters').update({ is_paid: isPaid } as any).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
+      toast.success('Bob holati yangilandi');
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const uploadPages = async (chapterId: string) => {
@@ -156,8 +169,21 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
               <span className="text-xs text-foreground flex items-center gap-1">
                 Bob {ch.chapter_number} {ch.title && `- ${ch.title}`}
                 <span className="ml-2 text-muted-foreground">({ch.chapter_pages?.[0]?.count || 0} sahifa)</span>
+                {ch.is_paid && (
+                  <span className="ml-1 inline-flex items-center gap-0.5 text-amber-500 text-[10px] font-semibold">
+                    <Coins className="h-3 w-3" /> 3 tanga
+                  </span>
+                )}
               </span>
               <div className="flex gap-1 items-center">
+                <div className="flex items-center gap-1 mr-2">
+                  <Label className="text-[10px] text-muted-foreground">Pullik</Label>
+                  <Switch
+                    checked={ch.is_paid || false}
+                    onCheckedChange={(checked) => togglePaid.mutate({ id: ch.id, isPaid: checked })}
+                    className="scale-75"
+                  />
+                </div>
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setUploadingChapter(uploadingChapter === ch.id ? null : ch.id)}>
                   <ImagePlus className="h-3 w-3" />
                 </Button>
