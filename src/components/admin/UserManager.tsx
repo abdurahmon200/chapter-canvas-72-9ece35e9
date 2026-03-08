@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 export default function AdminUserManager() {
   const queryClient = useQueryClient();
   const [vipDates, setVipDates] = useState<Record<string, string>>({});
+  const [searchId, setSearchId] = useState('');
 
   const { data: profiles } = useQuery({
     queryKey: ['admin-profiles'],
