@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import PdfViewer from '@/components/PdfViewer';
 
 export default function Reader() {
@@ -38,6 +38,44 @@ export default function Reader() {
     },
     enabled: !!manhwaId,
   });
+
+  // Content protection: disable right-click, drag, keyboard shortcuts
+  useEffect(() => {
+    const preventContext = (e: MouseEvent) => e.preventDefault();
+    const preventDrag = (e: DragEvent) => e.preventDefault();
+    const preventKeys = (e: KeyboardEvent) => {
+      // Block PrintScreen, Ctrl+S, Ctrl+P, Ctrl+Shift+I, F12
+      if (
+        e.key === 'PrintScreen' ||
+        (e.ctrlKey && (e.key === 's' || e.key === 'S' || e.key === 'p' || e.key === 'P')) ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J')) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    // Hide content when tab loses focus (screen recording deterrent)
+    const handleVisibility = () => {
+      const contentEl = document.getElementById('reader-content');
+      if (contentEl) {
+        contentEl.style.visibility = document.hidden ? 'hidden' : 'visible';
+      }
+    };
+
+    document.addEventListener('contextmenu', preventContext);
+    document.addEventListener('dragstart', preventDrag);
+    document.addEventListener('keydown', preventKeys);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('contextmenu', preventContext);
+      document.removeEventListener('dragstart', preventDrag);
+      document.removeEventListener('keydown', preventKeys);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   // Save reading history
   useEffect(() => {
@@ -82,8 +120,18 @@ export default function Reader() {
         </div>
       </div>
 
-      {/* Pages */}
-      <div className="max-w-3xl mx-auto">
+      {/* Pages - protected content */}
+      <div
+        id="reader-content"
+        className="max-w-3xl mx-auto"
+        style={{
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+          WebkitTouchCallout: 'none',
+          pointerEvents: 'auto',
+        }}
+        onCopy={(e) => e.preventDefault()}
+      >
         {isPdf ? (
           <PdfViewer url={pages[0].image_url} />
         ) : pages && pages.length > 0 ? (
@@ -92,9 +140,10 @@ export default function Reader() {
               key={page.id}
               src={page.image_url}
               alt={`Sahifa ${page.page_number}`}
-              className="w-full block"
+              className="w-full block pointer-events-none"
               loading="lazy"
-              style={{ imageRendering: 'auto' }}
+              draggable={false}
+              style={{ imageRendering: 'auto', WebkitTouchCallout: 'none' }}
             />
           ))
         ) : (
