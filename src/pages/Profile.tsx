@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -5,6 +6,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { BookOpen, Clock, Coins, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import CoinPurchaseDialog from '@/components/CoinPurchaseDialog';
 
 export default function Profile() {
   const { user, loading, profile } = useAuth();
