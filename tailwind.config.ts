@@ -51,10 +51,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        vip: {
-          DEFAULT: "hsl(var(--vip-gold))",
-          foreground: "hsl(var(--vip-gold-foreground))",
-        },
+        sidebar: {
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

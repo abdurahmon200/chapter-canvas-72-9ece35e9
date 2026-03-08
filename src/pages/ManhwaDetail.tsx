@@ -5,13 +5,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Star, Eye, Crown, BookOpen, Lock, Trash2 } from 'lucide-react';
+import { Star, Eye, BookOpen, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManhwaDetail() {
   const { id } = useParams<{ id: string }>();
-  const { user, isAdmin, profile } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [comment, setComment] = useState('');
   const queryClient = useQueryClient();
 
@@ -66,8 +66,6 @@ export default function ManhwaDetail() {
 
   if (!manhwa) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div>;
 
-  const canReadVip = profile?.is_vip || isAdmin;
-
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
@@ -86,7 +84,7 @@ export default function ManhwaDetail() {
           {manhwa.author && <p className="text-muted-foreground">by <span className="text-foreground">{manhwa.author}</span></p>}
           <div className="flex items-center gap-4 text-sm">
             {manhwa.rating != null && manhwa.rating > 0 && (
-              <span className="flex items-center gap-1 text-vip"><Star className="h-4 w-4 fill-vip" />{Number(manhwa.rating).toFixed(1)}</span>
+              <span className="flex items-center gap-1 text-accent"><Star className="h-4 w-4 fill-accent" />{Number(manhwa.rating).toFixed(1)}</span>
             )}
             {manhwa.view_count != null && (
               <span className="flex items-center gap-1 text-muted-foreground"><Eye className="h-4 w-4" />{manhwa.view_count} views</span>
@@ -111,28 +109,18 @@ export default function ManhwaDetail() {
         </h2>
         {chapters && chapters.length > 0 ? (
           <div className="space-y-2">
-            {chapters.map((ch) => {
-              const locked = ch.is_vip && !canReadVip;
-              return (
-                <Link
-                  key={ch.id}
-                  to={locked ? '#' : `/read/${manhwa.id}/${ch.id}`}
-                  className={`flex items-center justify-between p-3 rounded-lg border border-border transition-colors ${locked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-secondary'}`}
-                  onClick={(e) => locked && e.preventDefault()}
-                >
-                  <span className="flex items-center gap-2 text-sm">
-                    <span className="text-foreground font-medium">Chapter {ch.chapter_number}</span>
-                    {ch.title && <span className="text-muted-foreground">- {ch.title}</span>}
-                    {ch.is_vip && (
-                      <Badge className="gradient-vip text-vip-foreground border-0 text-[10px]">
-                        <Crown className="h-3 w-3 mr-0.5" /> VIP
-                      </Badge>
-                    )}
-                  </span>
-                  {locked && <Lock className="h-4 w-4 text-muted-foreground" />}
-                </Link>
-              );
-            })}
+            {chapters.map((ch) => (
+              <Link
+                key={ch.id}
+                to={`/read/${manhwa.id}/${ch.id}`}
+                className="flex items-center justify-between p-3 rounded-lg border border-border transition-colors hover:bg-secondary"
+              >
+                <span className="flex items-center gap-2 text-sm">
+                  <span className="text-foreground font-medium">Chapter {ch.chapter_number}</span>
+                  {ch.title && <span className="text-muted-foreground">- {ch.title}</span>}
+                </span>
+              </Link>
+            ))}
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">No chapters yet.</p>

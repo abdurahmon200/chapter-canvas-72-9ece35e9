@@ -51,7 +51,6 @@ export type Database = {
           chapter_number: number
           created_at: string | null
           id: string
-          is_vip: boolean | null
           manhwa_id: string
           title: string | null
         }
@@ -59,7 +58,6 @@ export type Database = {
           chapter_number: number
           created_at?: string | null
           id?: string
-          is_vip?: boolean | null
           manhwa_id: string
           title?: string | null
         }
@@ -67,7 +65,6 @@ export type Database = {
           chapter_number?: number
           created_at?: string | null
           id?: string
-          is_vip?: boolean | null
           manhwa_id?: string
           title?: string | null
         }
@@ -167,31 +164,25 @@ export type Database = {
           avatar_url: string | null
           created_at: string | null
           id: string
-          is_vip: boolean | null
           updated_at: string | null
           user_id: string
           username: string | null
-          vip_expires_at: string | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
           id?: string
-          is_vip?: boolean | null
           updated_at?: string | null
           user_id: string
           username?: string | null
-          vip_expires_at?: string | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string | null
           id?: string
-          is_vip?: boolean | null
           updated_at?: string | null
           user_id?: string
           username?: string | null
-          vip_expires_at?: string | null
         }
         Relationships: []
       }

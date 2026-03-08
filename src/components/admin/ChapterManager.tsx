@@ -4,10 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, ImagePlus, FileText, Crown, CrownIcon } from 'lucide-react';
+import { Plus, Trash2, ImagePlus, FileText } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 
 interface ChapterManagerProps {
   manhwaId: string;
@@ -17,7 +15,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
   const queryClient = useQueryClient();
   const [chapterNum, setChapterNum] = useState('');
   const [chapterTitle, setChapterTitle] = useState('');
-  const [isVip, setIsVip] = useState(false);
   const [pageFiles, setPageFiles] = useState<FileList | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploadingChapter, setUploadingChapter] = useState<string | null>(null);
@@ -51,7 +48,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
         manhwa_id: manhwaId,
         chapter_number: parseInt(chapterNum),
         title: chapterTitle || null,
-        is_vip: isVip,
       });
       if (error) throw error;
     },
@@ -59,7 +55,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
       setChapterNum('');
       setChapterTitle('');
-      setIsVip(false);
       toast.success('Bob qo\'shildi!');
     },
     onError: (e: Error) => toast.error(e.message),
@@ -74,18 +69,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
       toast.success('Bob o\'chirildi');
     },
-  });
-
-  const toggleChapterVip = useMutation({
-    mutationFn: async ({ chapterId, newVip }: { chapterId: string; newVip: boolean }) => {
-      const { error } = await supabase.from('chapters').update({ is_vip: newVip }).eq('id', chapterId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-chapters', manhwaId] });
-      toast.success('VIP holati yangilandi');
-    },
-    onError: (e: Error) => toast.error(e.message),
   });
 
   const uploadPages = async (chapterId: string) => {
@@ -160,10 +143,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
       <div className="flex flex-wrap gap-2 items-end">
         <div className="w-20"><Label className="text-xs">Raqam</Label><Input type="number" value={chapterNum} onChange={(e) => setChapterNum(e.target.value)} className="bg-secondary border-border h-8 text-xs" /></div>
         <div className="flex-1 min-w-[120px]"><Label className="text-xs">Sarlavha</Label><Input value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)} placeholder="Ixtiyoriy" className="bg-secondary border-border h-8 text-xs" /></div>
-        <div className="flex items-center gap-2">
-          <Label className="text-xs">VIP</Label>
-          <Switch checked={isVip} onCheckedChange={setIsVip} />
-        </div>
         <Button size="sm" onClick={() => addChapter.mutate()} disabled={!chapterNum} className="h-8 text-xs gradient-primary text-primary-foreground">
           <Plus className="h-3 w-3 mr-1" /> Qo'shish
         </Button>
@@ -176,24 +155,9 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
             <div className="flex items-center justify-between">
               <span className="text-xs text-foreground flex items-center gap-1">
                 Bob {ch.chapter_number} {ch.title && `- ${ch.title}`}
-                {ch.is_vip && (
-                  <Badge className="gradient-vip text-vip-foreground border-0 text-[10px] ml-1">
-                    <Crown className="h-2 w-2 mr-0.5" /> VIP
-                  </Badge>
-                )}
                 <span className="ml-2 text-muted-foreground">({ch.chapter_pages?.[0]?.count || 0} sahifa)</span>
               </span>
               <div className="flex gap-1 items-center">
-                {/* VIP Toggle */}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`h-6 w-6 ${ch.is_vip ? 'text-vip' : 'text-muted-foreground'}`}
-                  onClick={() => toggleChapterVip.mutate({ chapterId: ch.id, newVip: !ch.is_vip })}
-                  title={ch.is_vip ? 'Bepul qilish' : 'VIP qilish'}
-                >
-                  <CrownIcon className="h-3 w-3" />
-                </Button>
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setUploadingChapter(uploadingChapter === ch.id ? null : ch.id)}>
                   <ImagePlus className="h-3 w-3" />
                 </Button>
@@ -204,7 +168,6 @@ export default function ChapterManager({ manhwaId }: ChapterManagerProps) {
             </div>
             {uploadingChapter === ch.id && (
               <div className="space-y-2">
-                {/* Upload mode toggle */}
                 <div className="flex gap-2">
                   <Button
                     size="sm"

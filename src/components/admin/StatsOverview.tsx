@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { BookOpen, Users, MessageSquare, Crown, Layers, Eye, ShieldCheck } from 'lucide-react';
+import { BookOpen, Users, MessageSquare, Layers, Eye, ShieldCheck } from 'lucide-react';
 
 export default function StatsOverview() {
   const { data: stats } = useQuery({
@@ -9,13 +9,12 @@ export default function StatsOverview() {
       const [manhwas, chapters, profiles, comments, userRoles] = await Promise.all([
         supabase.from('manhwas').select('id, view_count', { count: 'exact' }),
         supabase.from('chapters').select('id', { count: 'exact' }),
-        supabase.from('profiles').select('id, is_vip', { count: 'exact' }),
+        supabase.from('profiles').select('id', { count: 'exact' }),
         supabase.from('comments').select('id', { count: 'exact' }),
         supabase.from('user_roles').select('*'),
       ]);
 
       const totalViews = (manhwas.data || []).reduce((s, m) => s + (m.view_count || 0), 0);
-      const vipUsers = (profiles.data || []).filter(p => p.is_vip).length;
       const moderators = (userRoles.data || []).filter(r => r.role === 'moderator').length;
       const admins = (userRoles.data || []).filter(r => r.role === 'admin').length;
 
@@ -25,7 +24,6 @@ export default function StatsOverview() {
         users: profiles.count || 0,
         comments: comments.count || 0,
         totalViews,
-        vipUsers,
         moderators,
         admins,
       };
@@ -37,7 +35,6 @@ export default function StatsOverview() {
     { label: 'Manhwalar', value: stats?.manhwas ?? 0, icon: BookOpen, color: 'text-primary' },
     { label: 'Boblar', value: stats?.chapters ?? 0, icon: Layers, color: 'text-blue-400' },
     { label: 'Foydalanuvchilar', value: stats?.users ?? 0, icon: Users, color: 'text-green-400' },
-    { label: 'VIP foydalanuvchilar', value: stats?.vipUsers ?? 0, icon: Crown, color: 'text-yellow-400' },
     { label: 'Moderatorlar', value: stats?.moderators ?? 0, icon: ShieldCheck, color: 'text-purple-400' },
     { label: 'Adminlar', value: stats?.admins ?? 0, icon: ShieldCheck, color: 'text-red-400' },
     { label: 'Izohlar', value: stats?.comments ?? 0, icon: MessageSquare, color: 'text-cyan-400' },

@@ -11,8 +11,6 @@ interface AuthContextType {
   profile: {
     username: string | null;
     avatar_url: string | null;
-    is_vip: boolean;
-    vip_expires_at: string | null;
   } | null;
   signUp: (email: string, password: string, username: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -32,15 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchProfile = async (userId: string) => {
     const { data } = await supabase
       .from('profiles')
-      .select('username, avatar_url, is_vip, vip_expires_at')
+      .select('username, avatar_url')
       .eq('user_id', userId)
       .single();
     if (data) {
       setProfile({
         username: data.username,
         avatar_url: data.avatar_url,
-        is_vip: data.is_vip ?? false,
-        vip_expires_at: data.vip_expires_at,
       });
     }
   };
