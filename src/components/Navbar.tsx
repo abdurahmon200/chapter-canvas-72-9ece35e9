@@ -91,15 +91,12 @@ export default function Navbar() {
               <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
                 <Coins className="h-4 w-4" /> {(userProfile as any)?.coins ?? 0} tanga
               </div>
-              <a
-                href="https://t.me/axibro_admin"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-amber-500 font-medium"
-                onClick={() => setMenuOpen(false)}
+              <button
+                onClick={() => { setCoinShopOpen(true); setMenuOpen(false); }}
+                className="text-sm text-amber-500 font-medium text-left"
               >
                 Tanga sotib olish
-              </a>
+              </button>
               {(isAdmin || isModerator) && <Link to="/admin" className="text-sm text-primary" onClick={() => setMenuOpen(false)}>Admin Panel</Link>}
               <Link to="/profile" className="text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Profile</Link>
               <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="text-sm text-destructive text-left">Sign Out</button>
